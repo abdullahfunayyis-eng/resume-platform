@@ -5,6 +5,7 @@ import { getDictionary } from "@/i18n/get-dictionary";
 import { isLocale } from "@/i18n/config";
 import { requireUser } from "@/lib/auth/session";
 import { createResume } from "@/lib/resume/actions";
+import { signOut } from "@/lib/auth/actions";
 import { listResumes } from "@/lib/resume/queries";
 import { formatDateTime } from "@/lib/format";
 import { AppHeader } from "@/components/layout/app-header";
@@ -74,6 +75,14 @@ export default async function DashboardPage({ params, searchParams }: PageProps<
             )}
           </div>
         </div>
+
+        {/* The header hides "log out" on small screens, so offer it here */}
+        <form action={signOut} className="mt-10 sm:hidden">
+          <input type="hidden" name="lang" value={lang} />
+          <button type="submit" className="w-full rounded-lg border border-line px-4 py-3 text-sm font-semibold text-navy-900">
+            {dict.app.signOut}
+          </button>
+        </form>
       </main>
       <SiteFooter lang={lang} dict={dict} />
     </>
