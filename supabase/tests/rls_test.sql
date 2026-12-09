@@ -42,8 +42,8 @@ select tests.ok((select preferred_locale = 'en' from public.profiles where id = 
 select tests.ok((select preferred_locale = 'ar' from public.profiles where id = 'bbbbbbbb-0000-4000-8000-000000000002'), 'Arabic is the default locale');
 select tests.ok((select count(*) = 8 from public.resume_templates where is_active), '8 active templates seeded');
 select tests.ok(
-  (select count(*) = 18 from pg_tables where schemaname = 'public' and rowsecurity),
-  'RLS enabled on all 18 tables');
+  (select count(*) = 19 from pg_tables where schemaname = 'public' and rowsecurity),
+  'RLS enabled on all 19 tables');
 
 -- ---------- User A creates data ----------
 begin;
@@ -65,6 +65,34 @@ select tests.expect_error($$insert into public.admin_roles (user_id, role) value
 select tests.expect_error($$insert into public.profiles (id) values (gen_random_uuid())$$, 'user cannot insert profiles directly');
 commit;
 
+-- ---------- save_resume_document ----------
+begin;
+select tests.as_user('aaaaaaaa-0000-4000-8000-000000000001');
+select public.save_resume_document('aaaaaaaa-1111-4000-8000-000000000001', $j${
+  "title": "Senior Accountant CV", "locale": "en", "target_job_title": "Senior Accountant",
+  "professional_summary": "Accountant with 5 years of experience.", "years_of_experience": "5",
+  "section_order": ["summary","skills","experience","education","certifications","languages","projects"],
+  "personal": {"full_name": "User A", "email": "a@example.test", "city": "Riyadh"},
+  "experience": [
+    {"company": "Acme", "job_title": "Accountant", "start_date": "2021-01-01", "end_date": "2022-01-01", "is_current": true},
+    {"company": "", "job_title": "Draft entry"}
+  ],
+  "education": [{"institution": "KSU", "degree": "BSc", "graduation_year": "2019"}],
+  "skills": [{"name": "Excel", "category": "technical"}, {"name": "  ", "category": "soft"}, {"name": "VAT"}],
+  "certifications": [{"name": "SOCPA", "issued_on": "2022-05-01"}],
+  "languages": [{"language": "Arabic", "proficiency": "native"}],
+  "projects": []
+}$j$::jsonb);
+select tests.ok((select title = 'Senior Accountant CV' and locale = 'en' and years_of_experience = 5 from public.resumes where id = 'aaaaaaaa-1111-4000-8000-000000000001'), 'doc save updates resume fields');
+select tests.ok((select section_order[2] = 'skills' from public.resumes where id = 'aaaaaaaa-1111-4000-8000-000000000001'), 'doc save keeps section order');
+select tests.ok((select count(*) = 2 from public.resume_experience), 'doc save replaces experience list (incl. draft entry)');
+select tests.ok((select end_date is null from public.resume_experience where position = 0), 'current job clears end date');
+select tests.ok((select string_agg(name, ',' order by position) = 'Excel,VAT' from public.resume_skills), 'blank skills dropped, order kept');
+select tests.ok((select category = 'professional' from public.resume_skills where name = 'VAT'), 'skill category defaults to professional');
+select tests.ok((select city = 'Riyadh' and phone is null from public.resume_personal_info), 'personal info upserted');
+select tests.expect_error($$select public.save_resume_document(gen_random_uuid(), '{}'::jsonb)$$, 'saving an unknown resume fails');
+commit;
+
 -- ---------- User B tries to reach A's data ----------
 begin;
 select tests.as_user('bbbbbbbb-0000-4000-8000-000000000002');
@@ -84,6 +112,10 @@ select tests.expect_error($$insert into public.ats_keywords (analysis_id, keywor
 select tests.expect_error($$insert into public.resume_templates (slug, category, name_ar, name_en) values ('evil', 'technical', 'x', 'x')$$, 'non-admin cannot create templates');
 select tests.expect_error($$insert into public.activity_logs (user_id, action) values ('aaaaaaaa-0000-4000-8000-000000000001', 'spoof')$$, 'B cannot write logs as A');
 select tests.ok((select count(*) = 0 from public.activity_logs), 'non-admin cannot read logs');
+select tests.expect_error($$select public.save_resume_document('aaaaaaaa-1111-4000-8000-000000000001', '{"title":"hacked"}'::jsonb)$$, 'B cannot save into A resume');
+select tests.expect_error($$insert into public.contact_messages (user_id, name, email, message) values ('aaaaaaaa-0000-4000-8000-000000000001', 'x y', 'b@example.test', 'pretending to be A here')$$, 'B cannot send a contact message as A');
+insert into public.contact_messages (user_id, name, email, message) values ('bbbbbbbb-0000-4000-8000-000000000002', 'User B', 'b@example.test', 'Hello from user B, a real message.');
+select tests.ok((select count(*) = 0 from public.contact_messages), 'non-admin cannot read contact messages');
 commit;
 
 -- ---------- Anonymous visitor ----------
@@ -92,6 +124,11 @@ select tests.as_anon();
 select tests.ok((select count(*) = 8 from public.resume_templates), 'anon can list active templates');
 select tests.expect_error($$select 1 from public.resumes$$, 'anon has no access to resumes');
 select tests.expect_error($$select public.export_my_data()$$, 'anon cannot call export');
+insert into public.contact_messages (name, email, message, locale) values ('زائر', 'guest@example.test', 'رسالة من زائر غير مسجل', 'ar');
+select tests.ok(true, 'anon can send a contact message');
+select tests.expect_error($$select 1 from public.contact_messages$$, 'anon cannot read contact messages');
+select tests.expect_error($$insert into public.contact_messages (name, email, message) values ('x', 'a@b.c', 'short')$$, 'contact message length is enforced');
+select tests.expect_error($$select public.save_resume_document('aaaaaaaa-1111-4000-8000-000000000001', '{}'::jsonb)$$, 'anon cannot save resumes');
 commit;
 
 -- ---------- Admin ----------
@@ -99,6 +136,7 @@ insert into public.admin_roles (user_id, role) values ('bbbbbbbb-0000-4000-8000-
 begin;
 select tests.as_user('bbbbbbbb-0000-4000-8000-000000000002');
 select tests.ok((select (public.admin_stats() ->> 'total_resumes')::int = 1), 'admin sees aggregate stats');
+select tests.ok((select count(*) = 2 from public.contact_messages), 'admin can read contact messages');
 select tests.ok((select count(*) = 0 from public.resumes), 'admin still cannot read other users resume content');
 update public.resume_templates set is_active = false where slug = 'academic';
 select tests.ok((select count(*) = 8 from public.resume_templates), 'admin sees inactive templates');

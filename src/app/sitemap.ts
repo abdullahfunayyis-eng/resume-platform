@@ -3,7 +3,7 @@ import { locales } from "@/i18n/config";
 import { getSiteUrl } from "@/lib/env";
 
 /** Public, indexable routes. Extend as public pages are added. */
-const PUBLIC_PATHS = [""];
+const PUBLIC_PATHS = ["", "/templates", "/register", "/contact", "/privacy", "/terms"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = getSiteUrl();

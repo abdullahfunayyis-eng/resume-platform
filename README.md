@@ -2,7 +2,7 @@
 
 منصة SaaS مجانية لإنشاء السير الذاتية وتحليلها وتحسينها، تستهدف الباحثين عن عمل في السعودية ودول الخليج. تدعم العربية (افتراضياً، من اليمين لليسار) والإنجليزية.
 
-> **حالة المشروع:** المراحل 1–4 مكتملة (البيئة، بنية المشروع، قاعدة البيانات، التسجيل والدخول). بقية المراحل قيد التنفيذ — انظر «خارطة التنفيذ» بالأسفل.
+> **حالة المشروع:** المراحل 1–5 و7 مكتملة، والمرحلة 6 جزئياً. الموقع منشور على Vercel. بقية المراحل قيد التنفيذ — انظر «خارطة التنفيذ» بالأسفل.
 
 ## التقنيات
 
@@ -54,6 +54,8 @@ npm run dev                    # افتح http://localhost:3000
 | `npm run test:db` | اختبارات الجداول وقواعد RLS (يحتاج PostgreSQL مثبتاً) |
 | `npm run typecheck` | فحص أنواع TypeScript |
 | `npm run lint` | فحص جودة الكود |
+| `node tests/e2e/auth.smoke.mjs` | اختبار صفحات الدخول في المتصفح (يحتاج Playwright) |
+| `node tests/e2e/editor.smoke.mjs` | اختبار المحرر في المتصفح (شغّل الموقع بـ `E2E_HARNESS=1`) |
 
 ## إعداد Supabase (مجاني)
 
@@ -63,7 +65,7 @@ npm run dev                    # افتح http://localhost:3000
    - **Publishable key** ← `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
    - **Secret key** ← `SUPABASE_SECRET_KEY` (سرّي، للخادم فقط)
 3. طبّق ملفات قاعدة البيانات بإحدى الطريقتين:
-   - **الأسهل:** افتح **SQL Editor** في لوحة Supabase، وانسخ محتوى ملفات `supabase/migrations/` بالترتيب (001 ثم 002 ثم 003 ثم 004) وشغّل كل ملف.
+   - **الأسهل:** افتح **SQL Editor** في لوحة Supabase، وانسخ محتوى ملفات `supabase/migrations/` بالترتيب (001 حتى 005) وشغّل كل ملف.
    - **عبر سطر الأوامر:**
      ```bash
      npx supabase login
@@ -76,7 +78,7 @@ npm run dev                    # افتح http://localhost:3000
 
 ## قاعدة البيانات
 
-18 جدولاً: `profiles`, `user_settings`, `admin_roles`, `resume_templates`, `resumes`, `resume_personal_info`, `resume_experience`, `resume_education`, `resume_skills`, `resume_certifications`, `resume_languages`, `resume_projects`, `job_descriptions`, `ats_analyses`, `ats_keywords`, `cover_letters`, `ai_requests`, `activity_logs`.
+19 جدولاً: `profiles`, `user_settings`, `admin_roles`, `resume_templates`, `resumes`, `resume_personal_info`, `resume_experience`, `resume_education`, `resume_skills`, `resume_certifications`, `resume_languages`, `resume_projects`, `job_descriptions`, `ats_analyses`, `ats_keywords`, `cover_letters`, `ai_requests`, `activity_logs`, `contact_messages`.
 
 مبادئ الحماية المطبقة:
 
@@ -93,9 +95,9 @@ npm run dev                    # افتح http://localhost:3000
 - [x] المرحلة 2: بنية المشروع، اللغتان، RTL/LTR، الصفحة الرئيسية، SEO الأساسي
 - [x] المرحلة 3: قاعدة البيانات وRLS والقوالب الثمانية واختباراتها
 - [x] المرحلة 4: التسجيل والدخول واستعادة كلمة المرور
-- [ ] المرحلة 5: بقية صفحات الموقع (الخصوصية، الشروط، التواصل، مكتبة القوالب)
-- [ ] المرحلة 6: لوحة المستخدم
-- [ ] المرحلة 7: محرر السيرة الذاتية (8 خطوات، حفظ تلقائي، ترتيب الأقسام)
+- [x] المرحلة 5: صفحات الخصوصية والشروط والتواصل ومكتبة القوالب
+- [ ] المرحلة 6: لوحة المستخدم (جزئياً: عدد السير وآخر سيرة معدّلة واختصارات)
+- [x] المرحلة 7: محرر السيرة الذاتية (8 خطوات، حفظ تلقائي، ترتيب الأقسام والعناصر، معاينة مباشرة)
 - [ ] المرحلة 8: القوالب والتصدير PDF وDOCX
 - [ ] المرحلة 9: محرك تحليل ATS
 - [ ] المرحلة 10: المساعد الوظيفي (محرك محلي + مزود اختياري)

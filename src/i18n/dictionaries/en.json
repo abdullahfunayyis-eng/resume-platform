@@ -124,9 +124,214 @@
     "title": "Dashboard",
     "welcome": "Hello, {name}",
     "welcomeNoName": "Welcome",
-    "intro": "This is where you'll create and check your resumes. Dashboard tools are added in the next phases.",
+    "intro": "Start a new resume or continue editing a saved one. ATS analysis and cover letter tools are coming in the next phases.",
     "passwordUpdated": "Your password was updated.",
     "signOut": "Log out",
-    "signedInAs": "Signed in as"
+    "signedInAs": "Signed in as",
+    "newResume": "New resume",
+    "myResumes": "My resumes",
+    "browseTemplates": "Browse templates",
+    "resumeCount": "Resumes",
+    "lastEdited": "Last edited",
+    "none": "No resumes yet",
+    "continueEditing": "Continue editing"
+  },
+  "app": {
+    "dashboard": "Dashboard",
+    "resumes": "My resumes",
+    "templates": "Templates",
+    "signOut": "Log out",
+    "menu": "Menu"
+  },
+  "resumes": {
+    "title": "My resumes",
+    "subtitle": "Every resume is saved automatically, and you can edit or copy it any time.",
+    "new": "New resume",
+    "newAr": "Arabic resume",
+    "newEn": "English resume",
+    "empty": "You haven't created a resume yet. Start now — your work is saved automatically.",
+    "lastEdited": "Last edited",
+    "edit": "Edit",
+    "duplicate": "Copy",
+    "delete": "Delete",
+    "confirmDelete": "This resume will be permanently deleted. Are you sure?",
+    "langAr": "Arabic",
+    "langEn": "English",
+    "done": {
+      "deleted": "Resume deleted.",
+      "duplicated": "A copy of the resume was created."
+    },
+    "errors": {
+      "create": "We couldn't create the resume. Please try again.",
+      "notFound": "Resume not found."
+    }
+  },
+  "editor": {
+    "steps": [
+      "Personal details",
+      "Career objective",
+      "Work experience",
+      "Education",
+      "Skills",
+      "Courses & certifications",
+      "Languages",
+      "Template & preview"
+    ],
+    "stepDescriptions": [
+      "How recruiters can reach you.",
+      "The title you're targeting and a short summary.",
+      "Start with your most recent job. One responsibility per line.",
+      "Your academic qualifications.",
+      "Type a skill and tap “Add”.",
+      "Courses, certifications and any projects.",
+      "Languages you speak and your level.",
+      "Pick a template, order the sections and review."
+    ],
+    "stepOf": "Step {n} of {total}",
+    "back": "Back",
+    "next": "Next",
+    "finish": "Finish",
+    "backToList": "My resumes",
+    "status": {
+      "saving": "Saving…",
+      "saved": "Saved",
+      "unsaved": "Unsaved changes",
+      "error": "Couldn't save, retrying",
+      "invalid": "A field is invalid, please check"
+    },
+    "preview": "Preview",
+    "closePreview": "Close preview",
+    "previewNote": "A live preview of what recruiters will see.",
+    "resumeLanguage": "Resume language",
+    "resumeLanguageHint": "Sets the language of headings inside the resume and the text direction.",
+    "resumeTitle": "Resume name (for your own organisation, not shown on the resume)",
+    "fields": {
+      "full_name": "Full name",
+      "email": "Email",
+      "phone": "Phone number",
+      "city": "City",
+      "country": "Country",
+      "linkedin_url": "LinkedIn URL",
+      "portfolio_url": "Portfolio URL",
+      "target_job_title": "Target job title",
+      "professional_summary": "Professional summary",
+      "career_field": "Career field",
+      "years_of_experience": "Years of experience",
+      "company": "Company",
+      "job_title": "Job title",
+      "location": "City / location",
+      "start_date": "Start date",
+      "end_date": "End date",
+      "is_current": "I currently work here",
+      "responsibilities": "Responsibilities",
+      "achievements": "Achievements",
+      "institution": "University / institution",
+      "major": "Major",
+      "degree": "Degree",
+      "graduation_year": "Graduation year",
+      "details": "Additional details (optional)",
+      "cert_name": "Course or certificate name",
+      "issuer": "Issued by",
+      "issued_on": "Date obtained",
+      "language": "Language",
+      "proficiency": "Proficiency",
+      "project_name": "Project name",
+      "role": "Your role",
+      "description": "Description",
+      "url": "Link"
+    },
+    "hints": {
+      "summary": "3–4 lines summarising your experience and key skills. Only write what's true.",
+      "responsibilities": "Write each responsibility on its own line.",
+      "achievements": "Only real results — include numbers only if they're accurate.",
+      "phone": "e.g. +966 5XXXXXXXX",
+      "years": "A number, e.g. 5"
+    },
+    "add": {
+      "experience": "Add experience",
+      "education": "Add qualification",
+      "certification": "Add course or certificate",
+      "language": "Add language",
+      "project": "Add project",
+      "skill": "Add"
+    },
+    "newEntry": {
+      "experience": "New experience",
+      "education": "New qualification",
+      "certification": "New course",
+      "language": "New language",
+      "project": "New project"
+    },
+    "empty": {
+      "experience": "No experience added yet. Fresh graduates can skip this step.",
+      "education": "No qualifications added yet.",
+      "certification": "No courses yet.",
+      "language": "No languages added yet.",
+      "project": "No projects yet.",
+      "skill": "No skills in this group yet."
+    },
+    "remove": "Remove",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "confirmRemove": "Remove this item?",
+    "skillCategories": {
+      "technical": "Technical skills",
+      "professional": "Professional skills",
+      "soft": "Soft skills"
+    },
+    "skillPlaceholder": "e.g. Excel",
+    "levels": {
+      "native": "Native",
+      "fluent": "Fluent",
+      "advanced": "Advanced",
+      "intermediate": "Intermediate",
+      "basic": "Basic"
+    },
+    "projectsTitle": "Projects (optional)",
+    "certificationsTitle": "Courses & certifications",
+    "template": "Template",
+    "sectionOrder": "Section order",
+    "sectionOrderHint": "Personal details always stay at the top.",
+    "useRecommended": "Use this template's recommended order",
+    "exportComing": "PDF and Word download is added in the next phase. Your data is saved and won't be lost.",
+    "notFound": "This resume wasn't found or you don't have access to it."
+  },
+  "templates": {
+    "title": "ATS-friendly resume templates",
+    "subtitle": "8 single-column templates with extractable text, designed to be easy for hiring systems to read.",
+    "example": "Example",
+    "use": "Use this template",
+    "rulesTitle": "What makes a template ATS-friendly?",
+    "rules": [
+      "A single column and a clear order",
+      "Plain section headings",
+      "Real, extractable text",
+      "No complex tables, images or charts"
+    ]
+  },
+  "contact": {
+    "title": "Contact us",
+    "subtitle": "A question, suggestion or problem? Send us a message and we'll reply by email.",
+    "name": "Name",
+    "email": "Email",
+    "subject": "Subject (optional)",
+    "message": "Message",
+    "submit": "Send message",
+    "successTitle": "Your message was sent",
+    "successBody": "Thanks for getting in touch. We'll review your message and reply by email.",
+    "privacyNote": "We only use your details to reply to your message.",
+    "errors": {
+      "required": "This field is required.",
+      "invalidEmail": "Enter a valid email address.",
+      "tooShort": "Message is too short (at least 10 characters).",
+      "tooLong": "Text is longer than allowed.",
+      "unknown": "We couldn't send your message. Please try again.",
+      "invalid": "Please check the highlighted fields."
+    }
+  },
+  "legal": {
+    "lastUpdated": "Last updated",
+    "notLegalAdvice": "This document is an initial draft describing how the platform works and needs specialist legal review before the official launch.",
+    "contents": "Contents"
   }
 }

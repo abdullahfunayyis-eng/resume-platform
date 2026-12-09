@@ -53,7 +53,7 @@ await page.goto(base + "/ar/reset-password");
 log(await page.getByText("انتهت صلاحية رابط الاستعادة").isVisible(), "reset page without session explains and links");
 
 // dashboard guarded
-const r = await page.goto(base + "/ar/dashboard");
+await page.goto(base + "/ar/dashboard");
 log(page.url().includes("/ar/login?next=%2Far%2Fdashboard"), "dashboard redirects guests to login");
 
 // callback with bad code
