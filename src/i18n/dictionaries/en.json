@@ -293,7 +293,6 @@
     "sectionOrder": "Section order",
     "sectionOrderHint": "Personal details always stay at the top.",
     "useRecommended": "Use this template's recommended order",
-    "exportComing": "PDF and Word download is added in the next phase. Your data is saved and won't be lost.",
     "notFound": "This resume wasn't found or you don't have access to it."
   },
   "templates": {
@@ -333,5 +332,15 @@
     "lastUpdated": "Last updated",
     "notLegalAdvice": "This document is an initial draft describing how the platform works and needs specialist legal review before the official launch.",
     "contents": "Contents"
+  },
+  "export": {
+    "title": "Download your resume",
+    "pdf": "Download PDF",
+    "word": "Download Word",
+    "preparing": "Preparing file…",
+    "error": "We couldn't prepare the file. Please try again.",
+    "rateLimited": "Too many downloads. Wait a minute and try again.",
+    "atsTipAr": "For online applications (ATS), the Word file is read most accurately for Arabic resumes. The PDF is ideal for email and printing.",
+    "atsTipEn": "Both files work well with applicant tracking systems (ATS). The PDF keeps the layout exactly."
   }
 }

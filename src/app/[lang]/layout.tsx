@@ -4,6 +4,10 @@ import "@fontsource/ibm-plex-sans-arabic/400.css";
 import "@fontsource/ibm-plex-sans-arabic/500.css";
 import "@fontsource/ibm-plex-sans-arabic/600.css";
 import "@fontsource/ibm-plex-sans-arabic/700.css";
+// Resume font (preview matches the exported PDF)
+import "@fontsource/readex-pro/400.css";
+import "@fontsource/readex-pro/600.css";
+import "@fontsource/readex-pro/700.css";
 import "../globals.css";
 import { isLocale, localeDirection, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";

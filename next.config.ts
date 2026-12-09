@@ -9,6 +9,15 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Headless Chromium for PDF export must not be bundled.
+  serverExternalPackages: ["@sparticuz/chromium", "puppeteer-core"],
+  outputFileTracingIncludes: {
+    "/api/resumes/**": [
+      "./node_modules/@sparticuz/chromium/bin/**",
+      "./node_modules/@fontsource/readex-pro/*.css",
+      "./node_modules/@fontsource/readex-pro/files/*-{arabic,latin,latin-ext}-{400,600,700}-normal.woff2",
+    ],
+  },
   turbopack: {
     rules: {
       "*.css": {

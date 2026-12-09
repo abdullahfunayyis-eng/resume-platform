@@ -22,6 +22,7 @@ import {
 import { resumeLabels } from "@/lib/resume/labels";
 import type { RenderConfig } from "@/components/resume/resume-document";
 import { ResumeSheet } from "@/components/resume/resume-sheet";
+import { ExportButtons } from "@/components/resume/export-buttons";
 import { Checkbox, IconButton, Input, Select, TextArea } from "./fields";
 import { ListEditor, newKey, withKeys, type Keyed } from "./list-editor";
 import { useAutosave, type SaveStatus } from "./use-autosave";
@@ -46,6 +47,7 @@ const digits = (v: string, max: number) => v.replace(/[^\d.]/g, "").slice(0, max
 export function ResumeEditor({
   lang,
   t,
+  exportT,
   resumeId,
   initialDoc,
   templates,
@@ -53,6 +55,7 @@ export function ResumeEditor({
 }: {
   lang: Locale;
   t: Dictionary["editor"];
+  exportT?: Dictionary["export"];
   resumeId: string;
   initialDoc: ResumeDoc;
   templates: EditorTemplate[];
@@ -345,7 +348,12 @@ export function ResumeEditor({
           </button>
         )}
       </div>
-      <div className="rounded-xl border border-brand-100 bg-brand-50 p-4 text-sm text-navy-800">{t.exportComing}</div>
+      {exportT && (
+        <div className="rounded-xl border border-brand-100 bg-brand-50 p-4">
+          <h3 className="mb-3 font-semibold text-navy-900">{exportT.title}</h3>
+          <ExportButtons resumeId={resumeId} resumeLocale={doc.locale} t={exportT} beforeDownload={flush} />
+        </div>
+      )}
       <div className="lg:hidden">
         <h3 className="mb-3 font-semibold text-navy-900">{t.preview}</h3>
         <FitSheet doc={previewDoc} config={config} />

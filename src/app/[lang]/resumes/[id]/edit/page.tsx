@@ -30,6 +30,7 @@ export default async function EditResumePage({ params }: PageProps<"/[lang]/resu
           <ResumeEditor
             lang={lang}
             t={dict.editor}
+            exportT={dict.export}
             resumeId={id}
             initialDoc={found.doc}
             templates={templates.map((t) => ({ id: t.id, slug: t.slug, name: lang === "ar" ? t.name_ar : t.name_en, config: t.config }))}

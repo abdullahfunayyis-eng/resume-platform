@@ -117,7 +117,9 @@ export function ResumeDocument({ doc, config }: { doc: ResumeDoc; config: Render
   };
 
   const style: CSSProperties = {
-    fontFamily: doc.locale === "ar" ? '"IBM Plex Sans Arabic", Arial, sans-serif' : 'Arial, "Helvetica Neue", sans-serif',
+    // Same font in preview, PDF and both languages (Arabic + Latin glyphs).
+    // Chosen because PDF text made with it stays readable by ATS parsers.
+    fontFamily: '"Readex Pro", Arial, sans-serif',
     fontSize: d.base,
     lineHeight: d.line,
     color: "#1a1a1a",

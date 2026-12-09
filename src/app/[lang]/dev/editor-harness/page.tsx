@@ -16,5 +16,5 @@ export default async function EditorHarness({ params }: PageProps<"/[lang]/dev/e
     { id: "00000000-0000-4000-8000-000000000102", slug: "technical", name: "Technical", config: toTemplateConfig({ accent: "#1f5ad6", headingStyle: "caps", density: "compact", sectionOrder: ["summary", "skills", "experience"] }) },
   ];
   const doc = { ...emptyDoc(lang, "Test"), template_id: templates[0].id };
-  return <ResumeEditor lang={lang} t={dict.editor} resumeId="00000000-0000-4000-8000-0000000000ff" initialDoc={doc} templates={templates} save={harnessSave} />;
+  return <ResumeEditor lang={lang} t={dict.editor} exportT={dict.export} resumeId="00000000-0000-4000-8000-0000000000ff" initialDoc={doc} templates={templates} save={harnessSave} />;
 }

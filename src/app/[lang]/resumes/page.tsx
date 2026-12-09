@@ -12,6 +12,7 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { FormAlert } from "@/components/auth/fields";
 import { buttonClasses } from "@/components/ui/button-link";
 import { ConfirmSubmit } from "@/components/ui/confirm-submit";
+import { ExportButtons } from "@/components/resume/export-buttons";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/resumes">): Promise<Metadata> {
   const { lang } = await params;
@@ -80,6 +81,9 @@ export default async function ResumesPage({ params, searchParams }: PageProps<"/
                 <p className="mt-3 text-xs text-muted">
                   {t.lastEdited}: {formatDateTime(r.updated_at, lang)}
                 </p>
+                <div className="mt-4">
+                  <ExportButtons resumeId={r.id} resumeLocale={r.locale} t={dict.export} compact />
+                </div>
                 <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
                   <Link href={`/${lang}/resumes/${r.id}/edit`} className={buttonClasses("primary", "px-4 py-2")}>
                     {t.edit}

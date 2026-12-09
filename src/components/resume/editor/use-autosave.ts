@@ -26,13 +26,14 @@ export function useAutosave<T>(value: T, save: SaveFn<T>, opts: { delay?: number
     validateRef.current = validate;
   });
 
+  const current = useRef<Promise<void> | null>(null);
+
+  /** Saves now if needed; resolves once everything typed so far is saved (or failed). */
   const flush = useCallback(async (): Promise<void> => {
     if (timer.current) clearTimeout(timer.current);
+    if (current.current) await current.current; // let an in-flight save finish first
     if (saved.current === version.current) return;
-    if (inFlight.current) {
-      timer.current = setTimeout(() => void flushRef.current(), 400);
-      return;
-    }
+
     const v = version.current;
     const doc = latest.current;
     const check = validateRef.current;
@@ -42,18 +43,22 @@ export function useAutosave<T>(value: T, save: SaveFn<T>, opts: { delay?: number
     }
     inFlight.current = true;
     setStatus("saving");
-    try {
-      const r = await saveRef.current(doc);
-      if (!r.ok) throw new Error(r.error);
-      saved.current = Math.max(saved.current, v);
-      setStatus(saved.current === version.current ? "saved" : "unsaved");
-    } catch (e) {
-      const invalid = e instanceof Error && e.message === "invalid";
-      setStatus(invalid ? "invalid" : "error");
-      if (!invalid) timer.current = setTimeout(() => void flushRef.current(), 5000); // retry network/server errors
-    } finally {
-      inFlight.current = false;
-    }
+    current.current = (async () => {
+      try {
+        const r = await saveRef.current(doc);
+        if (!r.ok) throw new Error(r.error);
+        saved.current = Math.max(saved.current, v);
+        setStatus(saved.current === version.current ? "saved" : "unsaved");
+      } catch (e) {
+        const invalid = e instanceof Error && e.message === "invalid";
+        setStatus(invalid ? "invalid" : "error");
+        if (!invalid) timer.current = setTimeout(() => void flushRef.current(), 5000); // retry network/server errors
+      } finally {
+        inFlight.current = false;
+        current.current = null;
+      }
+    })();
+    await current.current;
   }, []);
   const flushRef = useRef(flush);
 
