@@ -6,6 +6,8 @@ const LOCALE_COOKIE = "locale";
 
 /** Path prefixes (after the locale) that need a signed-in user. */
 const PROTECTED = ["/dashboard", "/resumes", "/ats", "/cover-letters", "/profile", "/settings", "/admin"];
+/** Guest-only pages: signed-in users are sent to their dashboard. */
+const GUEST_ONLY = ["/login", "/register", "/forgot-password"];
 
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
@@ -36,12 +38,19 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  if (user && GUEST_ONLY.includes(rest)) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/${first}/dashboard`;
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
+
   return response;
 }
 
 export const config = {
   matcher: [
     // Skip Next internals, API routes, metadata files and static assets.
-    "/((?!_next/|api/|favicon.ico|robots.txt|sitemap.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?|txt|xml)$).*)",
+    "/((?!_next/|api/|auth/|favicon.ico|robots.txt|sitemap.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?|txt|xml)$).*)",
   ],
 };

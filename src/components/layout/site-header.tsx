@@ -9,21 +9,25 @@ export function SiteHeader({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
-        <Link href={`/${lang}`} className="flex items-center gap-2 font-bold text-navy-900">
-          <span aria-hidden className="grid h-8 w-8 place-items-center rounded-lg bg-navy-900 text-sm text-white">
+        <Link href={`/${lang}`} className="flex min-w-0 items-center gap-2 font-bold text-navy-900">
+          <span aria-hidden className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-navy-900 text-sm text-white">
             CV
           </span>
-          <span>{dict.meta.siteName}</span>
+          <span className="truncate text-sm sm:text-base">{dict.meta.siteName}</span>
         </Link>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <Suspense fallback={null}>
             <LanguageSwitcher current={lang} label={dict.nav.switchLanguage} />
           </Suspense>
-          <ButtonLink href={`/${lang}/login`} variant="ghost" className="hidden sm:inline-flex">
-            {dict.nav.login}
+          <span className="hidden sm:block">
+            <ButtonLink href={`/${lang}/login`} variant="ghost">
+              {dict.nav.login}
+            </ButtonLink>
+          </span>
+          <ButtonLink href={`/${lang}/register`} className="whitespace-nowrap px-3 sm:px-5">
+            {dict.nav.register}
           </ButtonLink>
-          <ButtonLink href={`/${lang}/register`}>{dict.nav.register}</ButtonLink>
         </div>
       </div>
     </header>

@@ -56,5 +56,77 @@
     "terms": "Terms & conditions",
     "contact": "Contact us",
     "tagline": "A free platform for building and checking resumes for job seekers in Saudi Arabia and the GCC."
+  },
+  "auth": {
+    "fullName": "Full name",
+    "email": "Email",
+    "password": "Password",
+    "confirmPassword": "Confirm password",
+    "newPassword": "New password",
+    "passwordHint": "At least 8 characters, with letters and numbers.",
+    "showPassword": "Show",
+    "hidePassword": "Hide",
+    "acceptTermsBefore": "I agree to the ",
+    "termsLink": "Terms & conditions",
+    "and": " and the ",
+    "privacyLink": "Privacy policy",
+    "login": {
+      "title": "Log in",
+      "subtitle": "Welcome back. Log in to continue with your resumes.",
+      "submit": "Log in",
+      "forgot": "Forgot your password?",
+      "noAccount": "Don't have an account?",
+      "toRegister": "Sign up for free"
+    },
+    "register": {
+      "title": "Create an account",
+      "subtitle": "Completely free. Build and check your resume in minutes.",
+      "submit": "Create account",
+      "haveAccount": "Already have an account?",
+      "toLogin": "Log in",
+      "successTitle": "Check your email",
+      "successBody": "If the address is valid, we've sent it an activation link. Open it to finish creating your account, and check your spam folder if you can't find it."
+    },
+    "forgot": {
+      "title": "Reset your password",
+      "subtitle": "Enter your email and we'll send you a link to set a new password.",
+      "submit": "Send link",
+      "back": "Back to log in",
+      "successTitle": "Request sent",
+      "successBody": "If this email is registered with us, you'll receive a reset link within a few minutes."
+    },
+    "reset": {
+      "title": "Set a new password",
+      "subtitle": "Choose a new password for your account.",
+      "submit": "Save password",
+      "noSession": "This reset link has expired or is invalid. Please request a new one.",
+      "requestNew": "Request a new link"
+    },
+    "linkError": "The link is invalid or has expired. Please try again.",
+    "notConfigured": "The database isn't connected yet, so sign-up is unavailable for now.",
+    "errors": {
+      "required": "This field is required.",
+      "invalidEmail": "Enter a valid email address.",
+      "passwordTooShort": "Password must be at least 8 characters.",
+      "passwordWeak": "Use both letters and numbers (up to 72 characters).",
+      "passwordMismatch": "Passwords don't match.",
+      "nameTooLong": "Name is too long.",
+      "termsRequired": "You must accept the terms and privacy policy.",
+      "invalidCredentials": "Incorrect email or password.",
+      "emailNotConfirmed": "Your account isn't activated yet. Open the activation link we emailed you.",
+      "emailTaken": "We couldn't create an account with this email.",
+      "rateLimited": "Too many attempts. Please wait a moment and try again.",
+      "sessionExpired": "Your session has expired. Please request a new link.",
+      "unknown": "Something went wrong. Please try again."
+    }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "welcome": "Hello, {name}",
+    "welcomeNoName": "Welcome",
+    "intro": "This is where you'll create and check your resumes. Dashboard tools are added in the next phases.",
+    "passwordUpdated": "Your password was updated.",
+    "signOut": "Log out",
+    "signedInAs": "Signed in as"
   }
 }
