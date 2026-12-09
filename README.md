@@ -1,36 +1,111 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# منصة السيرة الذكية — ATS Resume Platform
 
-## Getting Started
+منصة SaaS مجانية لإنشاء السير الذاتية وتحليلها وتحسينها، تستهدف الباحثين عن عمل في السعودية ودول الخليج. تدعم العربية (افتراضياً، من اليمين لليسار) والإنجليزية.
 
-First, run the development server:
+> **حالة المشروع:** المراحل 1–3 مكتملة (البيئة، بنية المشروع، قاعدة البيانات). بقية المراحل قيد التنفيذ — انظر «خارطة التنفيذ» بالأسفل.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## التقنيات
+
+| الجزء | التقنية |
+|---|---|
+| الواجهة والخادم | Next.js 16 (App Router) + React 19 + TypeScript |
+| التصميم | Tailwind CSS 4، خط IBM Plex Sans Arabic مستضاف محلياً |
+| قاعدة البيانات والدخول | Supabase (PostgreSQL + Auth + RLS) |
+| الاختبارات | Vitest (وحدات)، اختبارات SQL لقواعد RLS |
+| الاستضافة المقترحة | Vercel (الخطة المجانية) |
+
+## بنية المجلدات
+
+```
+src/
+  app/[lang]/          الصفحات تحت بادئة اللغة (/ar أو /en)
+  app/robots.ts        ملف robots
+  app/sitemap.ts       خريطة الموقع
+  components/          مكونات الواجهة
+  i18n/                إعدادات اللغات والقواميس (ar.json, en.json)
+  lib/supabase/        عملاء Supabase (خادم، متصفح، مدير، تحديث الجلسة)
+  lib/env.ts           التحقق من متغيرات البيئة
+  proxy.ts             توجيه اللغة وتحديث الجلسة وحماية الصفحات الخاصة
+supabase/
+  migrations/          ملفات إنشاء الجداول وقواعد RLS والقوالب
+  seed.sql             بيانات تجريبية للتطوير المحلي فقط
+  tests/               اختبارات قاعدة البيانات
+scripts/test-db.sh     تشغيل اختبارات قاعدة البيانات على PostgreSQL مؤقت
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## التشغيل محلياً
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+المتطلبات: Node.js 20.9 أو أحدث (يفضّل 22).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm install
+cp .env.example .env.local     # ثم املأ القيم (انظر القسم التالي)
+npm run dev                    # افتح http://localhost:3000
+```
 
-## Learn More
+الأوامر المتاحة:
 
-To learn more about Next.js, take a look at the following resources:
+| الأمر | الوظيفة |
+|---|---|
+| `npm run dev` | تشغيل بيئة التطوير |
+| `npm run build` | بناء نسخة الإنتاج |
+| `npm start` | تشغيل نسخة الإنتاج بعد البناء |
+| `npm test` | اختبارات الوحدات |
+| `npm run test:db` | اختبارات الجداول وقواعد RLS (يحتاج PostgreSQL مثبتاً) |
+| `npm run typecheck` | فحص أنواع TypeScript |
+| `npm run lint` | فحص جودة الكود |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## إعداد Supabase (مجاني)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. أنشئ حساباً في [supabase.com](https://supabase.com) ثم **New project**. اختر أقرب منطقة (مثلاً Frankfurt أو Mumbai)، واحفظ كلمة مرور قاعدة البيانات.
+2. من **Project Settings → API Keys** انسخ:
+   - **Project URL** ← `NEXT_PUBLIC_SUPABASE_URL`
+   - **Publishable key** ← `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+   - **Secret key** ← `SUPABASE_SECRET_KEY` (سرّي، للخادم فقط)
+3. طبّق ملفات قاعدة البيانات بإحدى الطريقتين:
+   - **الأسهل:** افتح **SQL Editor** في لوحة Supabase، وانسخ محتوى ملفات `supabase/migrations/` بالترتيب (001 ثم 002 ثم 003) وشغّل كل ملف.
+   - **عبر سطر الأوامر:**
+     ```bash
+     npx supabase login
+     npx supabase link --project-ref YOUR-PROJECT-REF
+     npx supabase db push
+     ```
+4. من **Authentication → URL Configuration** اضبط **Site URL** على رابط موقعك، وأضف `http://localhost:3000/**` إلى **Redirect URLs**.
 
-## Deploy on Vercel
+> لا تشغّل `supabase/seed.sql` على قاعدة الإنتاج؛ هو للتطوير المحلي فقط.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## قاعدة البيانات
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+18 جدولاً: `profiles`, `user_settings`, `admin_roles`, `resume_templates`, `resumes`, `resume_personal_info`, `resume_experience`, `resume_education`, `resume_skills`, `resume_certifications`, `resume_languages`, `resume_projects`, `job_descriptions`, `ats_analyses`, `ats_keywords`, `cover_letters`, `ai_requests`, `activity_logs`.
+
+مبادئ الحماية المطبقة:
+
+- **RLS مفعّلة على جميع الجداول**: كل مستخدم يقرأ ويعدّل بياناته فقط.
+- لا يمكن ربط تحليل أو خطاب تقديم بسيرة أو إعلان وظيفة يملكه مستخدم آخر.
+- المشرف يرى **إحصائيات مجمّعة فقط** عبر الدالة `admin_stats()`، ولا يقرأ محتوى سير المستخدمين.
+- لا يمكن لأي مستخدم منح نفسه صلاحية مشرف.
+- لا تُخزَّن ملفات السير المرفوعة ولا نصوص طلبات الذكاء الاصطناعي؛ يُسجَّل فقط عدد الطلبات والرموز.
+- حذف الحساب يحذف كل بياناته تلقائياً (cascade)، والدالة `export_my_data()` تتيح تنزيل جميع بيانات المستخدم.
+
+## خارطة التنفيذ
+
+- [x] المرحلة 1: فحص بيئة العمل
+- [x] المرحلة 2: بنية المشروع، اللغتان، RTL/LTR، الصفحة الرئيسية، SEO الأساسي
+- [x] المرحلة 3: قاعدة البيانات وRLS والقوالب الثمانية واختباراتها
+- [ ] المرحلة 4: التسجيل والدخول واستعادة كلمة المرور
+- [ ] المرحلة 5: بقية صفحات الموقع (الخصوصية، الشروط، التواصل، مكتبة القوالب)
+- [ ] المرحلة 6: لوحة المستخدم
+- [ ] المرحلة 7: محرر السيرة الذاتية (8 خطوات، حفظ تلقائي، ترتيب الأقسام)
+- [ ] المرحلة 8: القوالب والتصدير PDF وDOCX
+- [ ] المرحلة 9: محرك تحليل ATS
+- [ ] المرحلة 10: المساعد الوظيفي (محرك محلي + مزود اختياري)
+- [ ] المرحلة 11: لوحة الإدارة
+- [ ] المرحلة 12: الحماية والخصوصية (تحديد المعدلات، حذف الحساب، التصدير)
+- [ ] المرحلة 13: الاختبارات الشاملة (E2E)
+- [ ] المرحلة 14: النشر على الإنترنت
+
+## ملاحظات مهمة
+
+- درجة توافق ATS في المنصة **تقديرية** ومحسوبة بمحرك المنصة، ولا تمثل نتيجة أي نظام توظيف بعينه ولا تضمن اجتيازه.
+- مجانية المنصة للمستخدمين لا تعني أن تشغيلها مجاني دائماً؛ للخطط المجانية في Supabase وVercel حدود استخدام.
+- المشروع يراعي مبادئ نظام حماية البيانات الشخصية السعودي (PDPL)، لكن الامتثال القانوني يحتاج مراجعة متخصصة قبل الإطلاق.

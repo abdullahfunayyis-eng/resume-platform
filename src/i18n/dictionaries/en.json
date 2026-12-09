@@ -1,0 +1,60 @@
+{
+  "meta": {
+    "siteName": "Smart Resume",
+    "title": "Free ATS Resume Builder & Checker | Smart Resume",
+    "description": "Build a professional ATS-friendly resume for free, check how well it matches a job posting, and get clear improvement tips for Saudi and GCC job markets."
+  },
+  "nav": {
+    "home": "Home",
+    "templates": "Templates",
+    "atsChecker": "ATS Checker",
+    "login": "Log in",
+    "register": "Sign up",
+    "dashboard": "Dashboard",
+    "switchLanguage": "العربية",
+    "menu": "Menu"
+  },
+  "home": {
+    "badge": "100% free · No subscriptions",
+    "heroTitle": "A professional resume that reaches the recruiter",
+    "heroSubtitle": "Build your resume with ATS-friendly templates, compare it against the job posting, and see which keywords are missing before you apply.",
+    "ctaPrimary": "Build your resume for free",
+    "ctaSecondary": "Check your current resume",
+    "featuresTitle": "Everything you need to apply with confidence",
+    "features": [
+      {
+        "title": "Resume builder",
+        "body": "A step-by-step wizard in Arabic and English, with autosave and PDF and Word export."
+      },
+      {
+        "title": "ATS checker",
+        "body": "Upload your resume and paste a job posting to get an estimated match score with a detailed, explainable report."
+      },
+      {
+        "title": "Career assistant",
+        "body": "Improve your summary, sharpen achievements and draft cover letters — without inventing anything."
+      },
+      {
+        "title": "ATS-friendly templates",
+        "body": "8 single-column templates with clear headings and extractable text, for different fields."
+      }
+    ],
+    "stepsTitle": "Just three steps",
+    "steps": [
+      "Enter your details or upload your current resume",
+      "Pick a template and compare it with the job posting",
+      "Apply the suggestions and download your resume"
+    ],
+    "disclaimerTitle": "Please note",
+    "disclaimer": "The match score is an estimate calculated by this platform's own engine. It does not represent the result of any specific hiring system and does not guarantee passing an ATS.",
+    "finalCtaTitle": "Start your resume now",
+    "finalCtaBody": "Completely free, in Arabic and English, on mobile and desktop."
+  },
+  "footer": {
+    "rights": "All rights reserved.",
+    "privacy": "Privacy policy",
+    "terms": "Terms & conditions",
+    "contact": "Contact us",
+    "tagline": "A free platform for building and checking resumes for job seekers in Saudi Arabia and the GCC."
+  }
+}
