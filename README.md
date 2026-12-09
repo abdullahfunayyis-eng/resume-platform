@@ -63,7 +63,7 @@ npm run dev                    # افتح http://localhost:3000
    - **Publishable key** ← `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
    - **Secret key** ← `SUPABASE_SECRET_KEY` (سرّي، للخادم فقط)
 3. طبّق ملفات قاعدة البيانات بإحدى الطريقتين:
-   - **الأسهل:** افتح **SQL Editor** في لوحة Supabase، وانسخ محتوى ملفات `supabase/migrations/` بالترتيب (001 ثم 002 ثم 003) وشغّل كل ملف.
+   - **الأسهل:** افتح **SQL Editor** في لوحة Supabase، وانسخ محتوى ملفات `supabase/migrations/` بالترتيب (001 ثم 002 ثم 003 ثم 004) وشغّل كل ملف.
    - **عبر سطر الأوامر:**
      ```bash
      npx supabase login

@@ -90,7 +90,7 @@ commit;
 begin;
 select tests.as_anon();
 select tests.ok((select count(*) = 8 from public.resume_templates), 'anon can list active templates');
-select tests.ok((select count(*) = 0 from public.resumes), 'anon sees no resumes');
+select tests.expect_error($$select 1 from public.resumes$$, 'anon has no access to resumes');
 select tests.expect_error($$select public.export_my_data()$$, 'anon cannot call export');
 commit;
 
