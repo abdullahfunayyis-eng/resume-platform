@@ -610,5 +610,49 @@
     "thin": "This resume is almost empty (no experience or summary), so there is nothing of yours to tailor. Complete your experience and skills in the editor first, then come back.",
     "editThin": "Complete the resume in the editor",
     "emptyTag": "(empty)"
+  },
+  "import": {
+    "button": "Import from file",
+    "title": "Import a resume from a file",
+    "subtitle": "Upload your resume (PDF or Word) and we'll split it into the editor's sections. You review the result before the resume is created; the file itself is never stored.",
+    "file": "Resume file (PDF or DOCX, up to 4 MB)",
+    "tip": "A Word file gives more accurate results than PDF, especially for Arabic resumes.",
+    "read": "Read the file",
+    "reading": "Reading…",
+    "another": "Choose another file",
+    "reviewTitle": "Here's what we found in your file",
+    "reviewHint": "Check it quickly; you can edit every field in the editor after creating it.",
+    "sections": {
+      "personal": "Personal details",
+      "summary": "Professional summary",
+      "experience": "Experience",
+      "education": "Education",
+      "skills": "Skills",
+      "certifications": "Courses & certifications",
+      "languages": "Languages",
+      "projects": "Projects"
+    },
+    "none": "Not found",
+    "current": "Present",
+    "noDates": "no dates",
+    "unplacedTitle": "Lines we couldn't place",
+    "unplacedHint": "We didn't delete them; copy them and add them where they belong after creating the resume if they matter.",
+    "copy": "Copy lines",
+    "copied": "Copied",
+    "resumeTitle": "Resume name",
+    "create": "Create the resume and open the editor",
+    "creating": "Creating…",
+    "errors": {
+      "no_file": "Choose a file first.",
+      "too_large": "The file is over 4 MB or longer than 15 pages.",
+      "bad_type": "Only PDF and DOCX files are accepted.",
+      "unreadable": "The file couldn't be read. Try saving it in another format.",
+      "empty": "No text found in the file; it may be a scanned image. Try a Word file.",
+      "rate_limited": "Too many attempts; try again shortly.",
+      "invalid": "Couldn't create a resume from this data.",
+      "auth": "Your session ended; please sign in again.",
+      "unknown": "Something went wrong."
+    },
+    "banner": "We imported your resume from the file. Review every step before using it; the import may have split some fields incorrectly."
   }
 }

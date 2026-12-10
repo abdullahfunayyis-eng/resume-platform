@@ -12,7 +12,10 @@ const TATWEEL = /ـ/g;
  */
 export function repairExtractedArabic(text: string): string {
   // «ا + أ/إ/آ + ل» never occurs in real words; it is a reversed «الأ/الإ/الآ».
-  return text.replace(/ا([أإآ])ل/g, "ال$1");
+  return text
+    .replace(/ا([أإآ])ل/g, "ال$1")
+    // «الا…» whose «لا» ligature came out reversed: «االدارة» → «الادارة» (never a real word start)
+    .replace(/(^|[\s(«"'،,:;وبفك])اال/gu, "$1الا");
 }
 
 /** Unicode + Arabic orthographic normalisation, lowercase Latin, Western digits. */

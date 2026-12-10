@@ -40,6 +40,9 @@ export default async function ResumesPage({ params, searchParams }: PageProps<"/
           </button>
         </form>
       ))}
+      <Link href={`/${lang}/resumes/import`} className={buttonClasses("secondary")}>
+        ↥ {dict.import.button}
+      </Link>
     </div>
   );
 

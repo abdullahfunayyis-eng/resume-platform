@@ -27,7 +27,9 @@ export default async function EditResumePage({ params, searchParams }: PageProps
     ? dict.assistant.tailoredBanner.replace("{before}", tailored[1]).replace("{after}", tailored[2])
     : sp.translated === "1"
       ? dict.assistant.translatedBanner
-      : null;
+      : sp.imported === "1"
+        ? dict.import.banner
+        : null;
 
   return (
     <>
