@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getAnalysis } from "@/lib/ats/queries";
 import { getResumeDoc, listResumes } from "@/lib/resume/queries";
 import { tailorPlan, type Proposal } from "@/lib/assistant/tailor";
+import { isBlankEntry } from "@/lib/resume/schema";
 import { applyTailoring } from "@/lib/assistant/actions";
 import { AppHeader } from "@/components/layout/app-header";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -73,6 +74,18 @@ export default async function TailorPage({ params, searchParams }: PageProps<"/[
             <button type="submit" className={buttonClasses("primary")}>{t.choose}</button>
           </form>
         )}
+      </div>,
+    );
+  }
+
+  // A resume with no experience and no summary has nothing of the user's to tailor:
+  // offering only the job's own skills would push them to claim things they may not have.
+  const hasContent = source.doc.experience.some((e) => !isBlankEntry(e)) || source.doc.professional_summary.trim().length > 0;
+  if (!hasContent) {
+    return shell(
+      <div className="mt-6 space-y-4">
+        <FormAlert tone="info">{t.thin}</FormAlert>
+        <Link href={`/${lang}/resumes/${resumeId}/edit`} className={buttonClasses("primary")}>{t.editThin}</Link>
       </div>,
     );
   }

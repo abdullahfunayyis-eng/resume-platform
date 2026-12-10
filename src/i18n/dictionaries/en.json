@@ -606,6 +606,9 @@
     "asCopy": "Save the changes as a new copy (your original stays as it is)",
     "apply": "Apply selected",
     "errorNone": "You didn't select any change.",
-    "errorSave": "Couldn't save; please try again."
+    "errorSave": "Couldn't save; please try again.",
+    "thin": "This resume is almost empty (no experience or summary), so there is nothing of yours to tailor. Complete your experience and skills in the editor first, then come back.",
+    "editThin": "Complete the resume in the editor",
+    "emptyTag": "(empty)"
   }
 }
