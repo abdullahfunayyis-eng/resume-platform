@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { analyzeResume, inferYears, requiredYears } from "./engine";
-import { extractJobKeywords } from "./keywords";
+import { cleanLabel, extractJobKeywords } from "./keywords";
+import { normalizeText as nt } from "./normalize";
 import { containsPhrase, indexText, normalizeText, phraseStems, repairExtractedArabic, stem } from "./normalize";
 
-import { JOB_AR, JOB_EN, RESUME_AR_GOOD, RESUME_AR_UNRELATED, RESUME_EN } from "./engine.test.data";
+import { JOB_AR, JOB_EN, JOB_PROCUREMENT_AR, RESUME_ACCOUNTANT_PDF, RESUME_AR_GOOD, RESUME_AR_UNRELATED, RESUME_EN } from "./engine.test.data";
 
 describe("normalisation", () => {
   it("folds Arabic letter variants, diacritics and digits", () => {
@@ -82,5 +83,43 @@ describe("scoring", () => {
     const normal = analyzeResume({ text: RESUME_AR_GOOD, source: "upload", fileType: "pdf" }, { text: JOB_AR, title: "محاسب أول" });
     const reversed = analyzeResume({ text: reversedLines, source: "upload", fileType: "pdf" }, { text: JOB_AR, title: "محاسب أول" });
     expect(Math.abs(normal.score - reversed.score)).toBeLessThanOrEqual(5);
+  });
+});
+
+describe("real-case regression (procurement ad vs accountant PDF)", () => {
+  const k = extractJobKeywords(JOB_PROCUREMENT_AR);
+  const terms = k.map((x) => x.term);
+  it("cleans Arabic prefixes in labels", () => {
+    expect(cleanLabel("للوائح")).toBe("اللوائح");
+    expect(cleanLabel("والسلع")).toBe("السلع");
+    expect(cleanLabel("ومطابقة")).toBe("مطابقة");
+    expect(cleanLabel("وظيفية")).toBe("وظيفية");
+    expect(cleanLabel("واجبات")).toBe("واجبات");
+    expect(cleanLabel("للمواد")).toBe("المواد");
+    expect(cleanLabel("يعادله.")).toBe("يعادله");
+  });
+  it("produces clean, non-redundant keywords", () => {
+    expect(terms.some((t) => /^(و|لل)/.test(t) && !/^(وظيف|واجب)/.test(t))).toBe(false);
+    expect(terms.some((t) => /\sو/.test(t))).toBe(false); // no «المواد والسلع»
+    expect(terms).not.toContain("طريق");
+    expect(terms).not.toContain("دراسة");
+    // purchasing ideas come from the dictionary, each once
+    expect(k.filter((x) => x.groupId === "procurement")).toHaveLength(1);
+    expect(k.some((x) => x.groupId === "purchase-orders")).toBe(true);
+    expect(k.some((x) => x.groupId === "quotations")).toBe(true);
+    // no word repeated in more than two keywords
+    const stems = k.flatMap((x) => (x.groupId ? [] : x.variants[0]));
+    for (const s of new Set(stems)) expect(stems.filter((y) => y === s).length).toBeLessThanOrEqual(2);
+  });
+  it("reads years, city and strengths from the uploaded resume", () => {
+    const now = new Date("2026-12-10");
+    expect(requiredYears(nt(JOB_PROCUREMENT_AR))).toBe(2);
+    expect(inferYears(nt(RESUME_ACCOUNTANT_PDF), now)).toBe(7); // 2018–2020 + 2021–now
+    const r = analyzeResume({ source: "upload", fileType: "pdf", text: RESUME_ACCOUNTANT_PDF }, { text: JOB_PROCUREMENT_AR });
+    const contact = r.criteria.find((c) => c.id === "contact")!;
+    expect(contact.facts.location).toBe(true);
+    expect(r.strengths.map((s) => s.code)).toEqual(expect.arrayContaining(["degree_ok", "format_ok", "years_ok"]));
+    // an accountant is a weak match for a procurement role
+    expect(r.score).toBeLessThan(60);
   });
 });

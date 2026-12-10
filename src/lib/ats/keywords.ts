@@ -29,13 +29,44 @@ export function findSkillGroups(idx: Indexed) {
   return SKILL_GROUPS.filter((g) => [...g.ar, ...g.en].some((t) => containsPhrase(idx, phraseStems(t))));
 }
 
-/** Locates the surface form of a group's first matching term in the original text. */
+const AR_WORD = /^[\u0600-\u06FF]+$/;
+/** Words that genuinely start with «و» (not the conjunction). */
+const REAL_WAW = /^(وظيف|وثيق|وثاي|وثق|واجب|واقع|واضح|واحد|وارد|واسع|واعد|وافد|وافق|ودايع|وسائل|وساي|وسيل|وسيط|وزار|وزير|وحد|وصف|وصول|وكال|وكيل|ورش|ورق|وقت|ولاء|وضع|وضوح|وعي|وجه|وجود|ودائع|ودي|ورد|وارد|وطن|وفاء|وفر|وقف|ولاي|وقاي)/;
+/**
+ * Cleans a keyword label taken from the job ad: «للوائح» → «اللوائح»,
+ * «والسلع» → «السلع», «ومطابقة» → «مطابقة».
+ */
+export function cleanLabel(raw: string): string {
+  const word = raw.replace(/[.\-]+$/, "");
+  if (!AR_WORD.test(word)) return word;
+  // «للشركة» → «الشركة»; nouns whose root starts with ل keep it: «للوائح» → «اللوائح»
+  if (word.startsWith("لل") && word.length >= 5) return /^لل(وائح|ائح|غ|جن|وجست|قاء|ياق|وح|وازم)/.test(word) ? "ا" + word : "ال" + word.slice(2);
+  for (const p of ["وبال", "وال", "بال", "فال", "كال"]) if (word.startsWith(p) && word.length - p.length >= 3) return "ال" + word.slice(p.length);
+  if (word.startsWith("و") && word.length >= 5 && !word.startsWith("وو") && !REAL_WAW.test(normalizeText(word))) return word.slice(1);
+  return word;
+}
+/** True when a token is «و» + word (a coordinated item, so not part of the previous phrase). */
+const isConjoined = (normTok: string) => normTok.startsWith("و") && normTok.length >= 4 && !REAL_WAW.test(normTok);
+
+/**
+ * Locates the surface form of a group's first matching term in the original text,
+ * word by word (normalisation can change lengths, so character offsets would drift).
+ */
 function labelFor(original: string, terms: string[], fallback: string): string {
-  // (fallback is chosen by the caller in the job ad's language)
-  const norm = normalizeText(original);
+  const words = [...original.matchAll(/[\p{L}\p{N}][\p{L}\p{N}+#.\-]*/gu)].map((m) => ({
+    stem: stem(tokenize(normalizeText(m[0]))[0] ?? ""),
+    start: m.index!,
+    end: m.index! + m[0].replace(/[.\-]+$/, "").length,
+  }));
   for (const t of terms) {
-    const i = norm.indexOf(normalizeText(t));
-    if (i >= 0) return original.slice(i, i + t.length).trim() || t;
+    const ts = phraseStems(t);
+    if (!ts.length) continue;
+    for (let i = 0; i + ts.length <= words.length; i++) {
+      if (ts.every((s, j) => words[i + j].stem === s)) {
+        const label = original.slice(words[i].start, words[i + ts.length - 1].end).trim();
+        if (label) return ts.length === 1 ? cleanLabel(label) : label;
+      }
+    }
   }
   return fallback;
 }
@@ -82,10 +113,12 @@ export function extractJobKeywords(jobText: string): JobKeyword[] {
         if (c) c.n += boost;
         else counts.set(key, { n: boost, label, stems });
       };
-      add(s, originalWords[i] ?? t, [s]);
-      if (i + 1 < toks.length && keep[i + 1]) {
+      const label = cleanLabel(originalWords[i] ?? t);
+      add(s, label, [s]);
+      // bigram, unless the next word is a coordinated item («المواد والسلع» = two items)
+      if (i + 1 < toks.length && keep[i + 1] && !isConjoined(toks[i + 1])) {
         const s2 = stem(toks[i + 1]);
-        if (s2.length >= 2) add(`${s} ${s2}`, `${originalWords[i] ?? t} ${originalWords[i + 1] ?? toks[i + 1]}`, [s, s2]);
+        if (s2.length >= 2) add(`${s} ${s2}`, `${label} ${originalWords[i + 1] ?? toks[i + 1]}`, [s, s2]);
       }
     });
   }
@@ -99,6 +132,10 @@ export function extractJobKeywords(jobText: string): JobKeyword[] {
     if (out.length + chosen.length >= MAX_KEYWORDS) break;
     // skip a single word already inside a chosen phrase (and vice versa keep the phrase)
     if (c.stems.length === 1 && chosen.some((x) => x.stems.length > 1 && x.stems.includes(c.stems[0]))) continue;
+    // one idea, one keyword: a word may appear in at most two chosen keywords
+    if (c.stems.some((s) => chosen.filter((x) => x.stems.includes(s)).length >= 2)) continue;
+    // a phrase whose words are all already chosen adds nothing
+    if (c.stems.length > 1 && c.stems.every((s) => chosen.some((x) => x.stems.length === 1 && x.stems[0] === s))) continue;
     chosen.push(c);
   }
   for (const c of chosen) {

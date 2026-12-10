@@ -458,7 +458,12 @@
       "add_email": "Add your email address.",
       "add_phone": "Add your phone number.",
       "standard_headings": "Use clear, standard section headings such as “Work Experience”, “Education” and “Skills”.",
-      "docx_for_arabic": "When applying online with an Arabic resume, upload the Word version; many systems read it more accurately than PDF."
+      "docx_for_arabic": "When applying online with an Arabic resume, upload the Word version; many systems read it more accurately than PDF.",
+      "skills_most": "{found} of {total} required skills and tools appear in your resume.",
+      "degree_ok": "Your degree meets the level the job ad asks for.",
+      "degree_stated": "Your degree is stated clearly.",
+      "format_ok": "The file is machine-readable and its main sections have clear headings.",
+      "summary_ok": "Your summary is a good length and includes words from the job ad."
     },
     "sections": {
       "experience": "Experience",

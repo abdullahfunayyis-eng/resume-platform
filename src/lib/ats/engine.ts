@@ -33,30 +33,72 @@ function degreeLevel(normText: string): number {
   return 0;
 }
 
-/** "3+ years", "5 years of experience", "خبرة لا تقل عن 3 سنوات", "٥ سنوات" */
+const NUM_WORDS: Record<string, number> = {
+  one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+  ثلاث: 3, ثلاثه: 3, اربع: 4, اربعه: 4, خمس: 5, خمسه: 5, ست: 6, سته: 6, سبع: 7, سبعه: 7, ثماني: 8, ثمان: 8, ثمانيه: 8, تسع: 9, تسعه: 9, عشر: 10, عشره: 10,
+};
+
+/** "3+ years", "5 years of experience", "خبرة لا تقل عن 3 سنوات", "٥ سنوات", "سنتين", "three years" */
 export function requiredYears(jobNorm: string): number | null {
   const m =
     /(\d{1,2})\s*\+?\s*(?:-\s*\d{1,2}\s*)?(?:years?|yrs)/.exec(jobNorm) ??
-    /(\d{1,2})\s*\+?\s*(?:سنوات|سنه|سنين|اعوام|عام)/.exec(jobNorm);
-  if (!m) return null;
-  const n = Number(m[1]);
-  return n > 0 && n <= 40 ? n : null;
+    /(\d{1,2})\s*\+?\s*(?:-\s*\d{1,2}\s*)?(?:سنوات|سنه|سنين|اعوام|عام)/.exec(jobNorm);
+  if (m) {
+    const n = Number(m[1]);
+    return n > 0 && n <= 40 ? n : null;
+  }
+  if (/(سنتين|سنتان|عامين|عامان)/.test(jobNorm)) return 2;
+  const w = /\b(one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:\+\s*)?years?/.exec(jobNorm) ?? /(?:^|\s)(ثلاث|ثلاثه|اربع|اربعه|خمس|خمسه|ست|سته|سبع|سبعه|ثماني|ثمان|ثمانيه|تسع|تسعه|عشر|عشره)\s+(?:سنوات|اعوام|سنين)/.exec(jobNorm);
+  return w ? NUM_WORDS[w[1]] ?? null : null;
 }
 
-/** Years from explicit statements or from date ranges like 2016 – 2020 / 03/2019 – Present. */
+/**
+ * Years from explicit statements, or from date ranges in any common shape:
+ * «2016 – 2020», «03/2019 – Present», «يناير 2019م – ديسمبر 2022م», «من 2018 إلى 2021»,
+ * and ranges reversed by PDF extraction («2022 – 2019»). Overlapping jobs are merged.
+ */
 export function inferYears(resumeNorm: string, now = new Date()): number | null {
   const stated = /(\d{1,2})\s*\+?\s*(?:years?|yrs)\s+(?:of\s+)?experience/.exec(resumeNorm) ?? /(\d{1,2})\s*(?:سنوات|سنه|عاما|اعوام)\s*(?:من\s*)?(?:الخبره|خبره)/.exec(resumeNorm);
   if (stated) return Number(stated[1]);
   const year = now.getFullYear();
-  const present = "(?:present|current|now|حتي الان|حتى الان|الان|حاليا|للان)";
-  const re = new RegExp(`(?:\\d{1,2}/)?((?:19|20)\\d{2})\\s*[-–—]\\s*(?:(?:\\d{1,2}/)?((?:19|20)\\d{2})|${present})`, "g");
-  let total = 0;
+  const Y = "(?:\\d{1,2}/)?((?:19|20)\\d{2})(?:/\\d{1,2})?";
+  const P = "(present|current|now|to date|حتي الان|حتي تاريخه|الان|حاليا|للان|الحالي|مستمر)";
+  const SEP = "(?:[-–—]|\\bto\\b|\\buntil\\b|الي|حتي)";
+  const GAP = "[^\\d\\n]{0,16}?"; // month names, «م», spaces
+  const re = new RegExp(`(?:${Y}|${P})${GAP}${SEP}${GAP}(?:${Y}|${P})`, "g");
+  const spans: [number, number][] = [];
   for (const m of resumeNorm.matchAll(re)) {
-    const a = Number(m[1]);
-    const b = m[2] ? Number(m[2]) : year;
-    if (b >= a && a >= 1970 && b <= year + 1) total += b - a;
+    const a = m[1] ? Number(m[1]) : m[2] ? year : null;
+    const b = m[3] ? Number(m[3]) : m[4] ? year : null;
+    if (a === null || b === null || (!m[1] && !m[3])) continue;
+    const [lo, hi] = a <= b ? [a, b] : [b, a];
+    if (lo >= 1970 && hi <= year + 1 && hi - lo <= 45) spans.push([lo, hi]);
   }
+  if (!spans.length) return null;
+  spans.sort((x, y) => x[0] - y[0]);
+  let total = 0;
+  let [cs, ce] = spans[0];
+  for (const [s, e] of spans.slice(1)) {
+    if (s <= ce) ce = Math.max(ce, e);
+    else {
+      total += ce - cs;
+      [cs, ce] = [s, e];
+    }
+  }
+  total += ce - cs;
   return total > 0 ? Math.min(total, 45) : null;
+}
+
+const CITIES = [
+  "الرياض", "جده", "الدمام", "الخبر", "الظهران", "مكه", "المدينه المنوره", "الطايف", "تبوك", "ابها", "خميس مشيط", "بريده", "القصيم", "حايل", "جازان", "جيزان", "نجران", "الجبيل", "الاحساء", "الهفوف", "ينبع", "القطيف", "الخرج", "الباحه", "عرعر", "سكاكا", "الجوف",
+  "دبي", "ابوظبي", "ابو ظبي", "الشارقه", "الدوحه", "الكويت", "المنامه", "البحرين", "مسقط", "السعوديه", "المملكه العربيه السعوديه",
+  "riyadh", "jeddah", "dammam", "khobar", "dhahran", "makkah", "mecca", "madinah", "medina", "taif", "tabuk", "abha", "buraydah", "qassim", "hail", "jazan", "jizan", "najran", "jubail", "al ahsa", "hofuf", "yanbu", "qatif", "kharj",
+  "dubai", "abu dhabi", "sharjah", "doha", "kuwait", "manama", "bahrain", "muscat", "saudi arabia", "ksa", "uae", "qatar", "oman",
+];
+/** Finds a GCC city/country near the top of an uploaded resume (where contact details live). */
+export function detectLocation(resumeNorm: string): string {
+  const head = " " + resumeNorm.split(/\n/).slice(0, 25).join(" ").replace(/[^\p{L}\p{N}]+/gu, " ") + " ";
+  return CITIES.find((c) => head.includes(` ${c} `)) ?? "";
 }
 
 function findSections(norm: string) {
@@ -122,7 +164,8 @@ export function analyzeResume(resume: ResumeInput, job: JobInput): AnalysisResul
     skillScore = (WEIGHTS.skills * found.length) / jobSkills.length;
     skillFacts = { found: found.length, total: jobSkills.length, missing: jobSkills.filter((k) => !k.found).map((k) => k.term) };
     if (found.length === jobSkills.length) strengths.push({ code: "skills_all", params: { n: found.length } });
-    else recs.push({ code: "add_skills", params: { items: jobSkills.filter((k) => !k.found).map((k) => k.term).slice(0, 6) } });
+    else if (found.length / jobSkills.length >= 0.5) strengths.push({ code: "skills_most", params: { found: found.length, total: jobSkills.length } });
+    if (found.length < jobSkills.length) recs.push({ code: "add_skills", params: { items: jobSkills.filter((k) => !k.found).map((k) => k.term).slice(0, 6) } });
   } else {
     // job ad names no known hard skills: fall back to keyword coverage
     skillScore = WEIGHTS.skills * kwCoverage;
@@ -175,6 +218,8 @@ export function analyzeResume(resume: ResumeInput, job: JobInput): AnalysisResul
   else if (haveLevel > 0) eduScore = 5;
   else eduScore = hasEducation ? 4 : 1;
   criteria.push({ id: "education", score: eduScore, max: WEIGHTS.education, facts: { requiredLevel: reqLevel, resumeLevel: haveLevel, hasEducation } });
+  if (reqLevel > 0 && haveLevel >= reqLevel) strengths.push({ code: "degree_ok" });
+  else if (reqLevel === 0 && haveLevel > 0) strengths.push({ code: "degree_stated" });
   if (reqLevel > 0 && haveLevel < reqLevel) {
     if (haveLevel === 0) recs.push({ code: "state_degree" });
     else weaknesses.push({ code: "degree_below", params: { need: reqLevel } });
@@ -199,7 +244,7 @@ export function analyzeResume(resume: ResumeInput, job: JobInput): AnalysisResul
   // ---- 6. Contact details ----
   const email = st?.email || /[\w.+-]+@[\w-]+\.[\w.]+/.exec(rawText)?.[0] || "";
   const phone = st?.phone || /(\+?\d[\d\s-]{7,}\d)/.exec(rawText)?.[0] || "";
-  const location = st?.location || "";
+  const location = st?.location || (st ? "" : detectLocation(norm));
   const linkedin = st?.linkedin || (/linkedin\.com/i.test(rawText) ? "linkedin" : "");
   const contactScore = (email ? 2 : 0) + (phone ? 2 : 0) + (location || linkedin ? 1 : 0);
   criteria.push({ id: "contact", score: contactScore, max: WEIGHTS.contact, facts: { email: !!email, phone: !!phone, location: !!location, linkedin: !!linkedin } });
@@ -229,6 +274,8 @@ export function analyzeResume(resume: ResumeInput, job: JobInput): AnalysisResul
     if (resume.fileType === "pdf" && /[؀-ۿ]/.test(rawText)) recs.push({ code: "docx_for_arabic" });
   }
   criteria.push({ id: "format", score: clamp(fmt, WEIGHTS.format), max: WEIGHTS.format, facts: fmtFacts });
+  if (resume.source === "upload" && fmt >= 9) strengths.push({ code: "format_ok" });
+  if (summary && sumScore >= 4) strengths.push({ code: "summary_ok" });
 
   const score = Math.round(clamp(criteria.reduce((n, c) => n + c.score, 0), 100));
   return {

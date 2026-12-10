@@ -1,4 +1,4 @@
-export const ENGINE_VERSION = "rules-1.0";
+export const ENGINE_VERSION = "rules-1.1";
 
 export type CriterionId = "keywords" | "skills" | "experience" | "education" | "summary" | "contact" | "format";
 
