@@ -29,7 +29,7 @@ export function ResumeDocument({ doc, config }: { doc: ResumeDoc; config: Render
   const langs = doc.languages.filter((e) => e.language.trim());
   const projects = doc.projects.filter((e) => !isBlankEntry(e));
 
-  const contact = [p.email, p.phone, [p.city, p.country].filter(Boolean).join(doc.locale === "ar" ? "، " : ", "), p.linkedin_url, p.portfolio_url]
+  const contact = [p.email, p.phone, [p.city.trim(), p.country.trim()].filter(Boolean).join(doc.locale === "ar" ? "، " : ", "), p.linkedin_url, p.portfolio_url]
     .map((v) => v.trim())
     .filter(Boolean);
 

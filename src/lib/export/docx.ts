@@ -71,7 +71,7 @@ export async function resumeDocx(doc: ResumeDoc, config: RenderConfig): Promise<
   ];
 
   const p = doc.personal;
-  const contact = [p.email, p.phone, [p.city, p.country].filter(Boolean).join(sep), p.linkedin_url, p.portfolio_url]
+  const contact = [p.email, p.phone, [p.city.trim(), p.country.trim()].filter(Boolean).join(sep), p.linkedin_url, p.portfolio_url]
     .map((v) => v.trim())
     .filter(Boolean)
     .join(" | ");
