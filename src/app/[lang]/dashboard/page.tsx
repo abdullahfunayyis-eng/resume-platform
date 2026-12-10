@@ -7,6 +7,8 @@ import { requireUser } from "@/lib/auth/session";
 import { createResume } from "@/lib/resume/actions";
 import { signOut } from "@/lib/auth/actions";
 import { listResumes } from "@/lib/resume/queries";
+import { listAnalyses } from "@/lib/ats/queries";
+import { ScoreBadge } from "@/components/ats/score";
 import { formatDateTime } from "@/lib/format";
 import { AppHeader } from "@/components/layout/app-header";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -24,7 +26,7 @@ export default async function DashboardPage({ params, searchParams }: PageProps<
   const user = await requireUser(lang, "/dashboard");
   const sp = await searchParams;
   const t = dict.dashboard;
-  const resumes = await listResumes();
+  const [resumes, reports] = await Promise.all([listResumes(), listAnalyses(3)]);
   const last = resumes[0];
 
   return (
@@ -51,6 +53,7 @@ export default async function DashboardPage({ params, searchParams }: PageProps<
             <input type="hidden" name="lang" value={lang} />
             <button type="submit" className={buttonClasses("primary")}>+ {t.newResume}</button>
           </form>
+          <Link href={`/${lang}/ats`} className={buttonClasses("secondary")}>{t.atsCheck}</Link>
           <Link href={`/${lang}/resumes`} className={buttonClasses("secondary")}>{t.myResumes}</Link>
           <Link href={`/${lang}/templates`} className={buttonClasses("secondary")}>{t.browseTemplates}</Link>
         </div>
@@ -75,6 +78,27 @@ export default async function DashboardPage({ params, searchParams }: PageProps<
             )}
           </div>
         </div>
+
+        <section className="mt-8">
+          <h2 className="font-semibold text-navy-900">{t.recentReports}</h2>
+          {reports.length === 0 ? (
+            <p className="mt-2 text-sm text-muted">{t.noReports}</p>
+          ) : (
+            <ul className="mt-3 grid gap-2 sm:grid-cols-3">
+              {reports.map((h) => (
+                <li key={h.id}>
+                  <Link href={`/${lang}/ats/${h.id}`} className="flex items-center gap-3 rounded-xl border border-line bg-white p-3 hover:bg-surface">
+                    <ScoreBadge score={h.score} />
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-semibold text-navy-900" dir="auto">{h.job_title || h.company || dict.ats.report.job}</span>
+                      <span className="block text-xs text-muted">{formatDateTime(h.created_at, lang)}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
 
         {/* The header hides "log out" on small screens, so offer it here */}
         <form action={signOut} className="mt-10 sm:hidden">

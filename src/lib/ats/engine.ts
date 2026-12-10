@@ -1,0 +1,243 @@
+import { extractJobKeywords, findSkillGroups, keywordFound } from "./keywords";
+import { containsPhrase, indexText, normalizeText, repairExtractedArabic, stem, tokenize } from "./normalize";
+import { isGeneric } from "./stopwords";
+import { ENGINE_VERSION, type AnalysisResult, type Criterion, type JobInput, type Note, type ResumeInput } from "./types";
+
+/**
+ * Rule-based ATS match estimate (0–100). Every point is traceable to a rule:
+ *   keywords 35 · skills 20 · experience 15 · education 10 · summary 5 · contact 5 · format 10
+ * This is the platform's own estimate — not the result of any employer's ATS.
+ */
+export const WEIGHTS = { keywords: 35, skills: 20, experience: 15, education: 10, summary: 5, contact: 5, format: 10 } as const;
+
+const SECTION_PATTERNS: Record<"experience" | "education" | "skills" | "summary", RegExp> = {
+  experience: /(الخبرات|الخبره العمليه|الخبرات العمليه|الخبره المهنيه|السجل الوظيفي|work experience|professional experience|employment history|experience)/,
+  education: /(التعليم|المؤهلات العلميه|المؤهلات الدراسيه|المؤهل العلمي|education|academic)/,
+  skills: /(المهارات|مهارات|skills|competencies)/,
+  summary: /(الملخص المهني|الملخص|نبذه|الهدف الوظيفي|summary|profile|objective|about me)/,
+};
+
+const DEGREES: { level: number; patterns: RegExp }[] = [
+  { level: 4, patterns: /(دكتوراه|دكتوراة|phd|ph\.d|doctorate)/ },
+  { level: 3, patterns: /(ماجستير|master|mba|msc|m\.sc|ma\b)/ },
+  { level: 2, patterns: /(بكالوريوس|بكالريوس|ليسانس|bachelor|bsc|b\.sc|ba\b|bs\b|university degree|شهاده جامعيه|درجه جامعيه)/ },
+  { level: 1, patterns: /(دبلوم|diploma|associate)/ },
+  { level: 0.5, patterns: /(ثانويه|ثانوي|high school|secondary)/ },
+];
+
+const clamp = (n: number, max: number) => Math.max(0, Math.min(max, n));
+const round1 = (n: number) => Math.round(n * 10) / 10;
+
+function degreeLevel(normText: string): number {
+  for (const d of DEGREES) if (d.patterns.test(normText)) return d.level;
+  return 0;
+}
+
+/** "3+ years", "5 years of experience", "خبرة لا تقل عن 3 سنوات", "٥ سنوات" */
+export function requiredYears(jobNorm: string): number | null {
+  const m =
+    /(\d{1,2})\s*\+?\s*(?:-\s*\d{1,2}\s*)?(?:years?|yrs)/.exec(jobNorm) ??
+    /(\d{1,2})\s*\+?\s*(?:سنوات|سنه|سنين|اعوام|عام)/.exec(jobNorm);
+  if (!m) return null;
+  const n = Number(m[1]);
+  return n > 0 && n <= 40 ? n : null;
+}
+
+/** Years from explicit statements or from date ranges like 2016 – 2020 / 03/2019 – Present. */
+export function inferYears(resumeNorm: string, now = new Date()): number | null {
+  const stated = /(\d{1,2})\s*\+?\s*(?:years?|yrs)\s+(?:of\s+)?experience/.exec(resumeNorm) ?? /(\d{1,2})\s*(?:سنوات|سنه|عاما|اعوام)\s*(?:من\s*)?(?:الخبره|خبره)/.exec(resumeNorm);
+  if (stated) return Number(stated[1]);
+  const year = now.getFullYear();
+  const present = "(?:present|current|now|حتي الان|حتى الان|الان|حاليا|للان)";
+  const re = new RegExp(`(?:\\d{1,2}/)?((?:19|20)\\d{2})\\s*[-–—]\\s*(?:(?:\\d{1,2}/)?((?:19|20)\\d{2})|${present})`, "g");
+  let total = 0;
+  for (const m of resumeNorm.matchAll(re)) {
+    const a = Number(m[1]);
+    const b = m[2] ? Number(m[2]) : year;
+    if (b >= a && a >= 1970 && b <= year + 1) total += b - a;
+  }
+  return total > 0 ? Math.min(total, 45) : null;
+}
+
+function findSections(norm: string) {
+  const lines = norm.split(/\n/).map((l) => l.trim()).filter(Boolean);
+  // a heading is a short line that matches a section name
+  const isHeading = (l: string, re: RegExp) => l.length <= 40 && re.test(l);
+  const found = Object.fromEntries(
+    (Object.keys(SECTION_PATTERNS) as (keyof typeof SECTION_PATTERNS)[]).map((k) => [k, lines.some((l) => isHeading(l, SECTION_PATTERNS[k]))]),
+  ) as Record<keyof typeof SECTION_PATTERNS, boolean>;
+  // summary text = lines after the summary heading until the next heading
+  let summary = "";
+  const i = lines.findIndex((l) => isHeading(l, SECTION_PATTERNS.summary));
+  if (i >= 0) {
+    for (const l of lines.slice(i + 1)) {
+      if ((Object.values(SECTION_PATTERNS) as RegExp[]).some((re) => isHeading(l, re))) break;
+      summary += l + " ";
+      if (summary.length > 1200) break;
+    }
+  }
+  return { found, summary: summary.trim() };
+}
+
+function titleTokens(s: string) {
+  return tokenize(normalizeText(s))
+    .filter((t) => !isGeneric(t))
+    .map(stem)
+    .filter((t) => t.length >= 2);
+}
+
+export function analyzeResume(resume: ResumeInput, job: JobInput): AnalysisResult {
+  const rawText = resume.source === "upload" ? repairExtractedArabic(resume.text) : resume.text;
+  const norm = normalizeText(rawText);
+  const idx = indexText(rawText);
+  const jobNorm = normalizeText(job.text);
+  const st = resume.structured;
+  const criteria: Criterion[] = [];
+  const strengths: Note[] = [];
+  const weaknesses: Note[] = [];
+  const recs: Note[] = [];
+
+  // ---- 1. Keywords ----
+  const jobKeywords = extractJobKeywords(job.text);
+  const kwResults = jobKeywords.map((k) => ({ ...k, found: keywordFound(idx, k) }));
+  const totalW = kwResults.reduce((n, k) => n + k.weight, 0);
+  const foundW = kwResults.filter((k) => k.found).reduce((n, k) => n + k.weight, 0);
+  const kwCoverage = totalW ? foundW / totalW : 0;
+  const missingKw = kwResults.filter((k) => !k.found).sort((a, b) => b.weight - a.weight).map((k) => k.term);
+  criteria.push({
+    id: "keywords",
+    score: round1(WEIGHTS.keywords * kwCoverage),
+    max: WEIGHTS.keywords,
+    facts: { found: kwResults.filter((k) => k.found).length, total: kwResults.length, coveragePct: Math.round(kwCoverage * 100) },
+  });
+  if (kwResults.length && kwCoverage >= 0.75) strengths.push({ code: "keywords_strong", params: { pct: Math.round(kwCoverage * 100) } });
+  if (kwResults.length && kwCoverage < 0.5) weaknesses.push({ code: "keywords_weak", params: { pct: Math.round(kwCoverage * 100) } });
+
+  // ---- 2. Skills (hard skills/tools/certifications from the dictionary) ----
+  const jobSkills = kwResults.filter((k) => k.groupId && k.category !== "soft");
+  let skillScore: number;
+  let skillFacts: Criterion["facts"];
+  if (jobSkills.length) {
+    const found = jobSkills.filter((k) => k.found);
+    skillScore = (WEIGHTS.skills * found.length) / jobSkills.length;
+    skillFacts = { found: found.length, total: jobSkills.length, missing: jobSkills.filter((k) => !k.found).map((k) => k.term) };
+    if (found.length === jobSkills.length) strengths.push({ code: "skills_all", params: { n: found.length } });
+    else recs.push({ code: "add_skills", params: { items: jobSkills.filter((k) => !k.found).map((k) => k.term).slice(0, 6) } });
+  } else {
+    // job ad names no known hard skills: fall back to keyword coverage
+    skillScore = WEIGHTS.skills * kwCoverage;
+    skillFacts = { found: 0, total: 0, missing: [], fallback: true };
+  }
+  // Keyword advice lists only what the skills advice above doesn't already cover.
+  const skillTerms = new Set(jobSkills.map((k) => k.term));
+  const otherMissing = missingKw.filter((term) => !skillTerms.has(term));
+  if (otherMissing.length) recs.unshift({ code: "add_keywords", params: { items: otherMissing.slice(0, 8) } });
+  const resumeSkillCount = findSkillGroups(idx).length;
+  if (resumeSkillCount < 4) recs.push({ code: "list_more_skills" });
+  criteria.push({ id: "skills", score: round1(skillScore), max: WEIGHTS.skills, facts: skillFacts });
+
+  // ---- 3. Experience relevance (title 8 + years 7) ----
+  const jobTitle = (job.title ?? "").trim() || job.text.split(/\r?\n/).map((l) => l.trim()).find((l) => l.length > 2 && l.length <= 80) || "";
+  const jt = new Set(titleTokens(jobTitle));
+  const resumeTitles = st ? [st.targetTitle, ...st.jobTitles] : rawText.split(/\r?\n/).slice(0, 40);
+  let titleRatio = 0;
+  for (const t of resumeTitles) {
+    const tt = titleTokens(t);
+    if (!tt.length || !jt.size) continue;
+    const overlap = tt.filter((x) => jt.has(x)).length / jt.size;
+    titleRatio = Math.max(titleRatio, overlap);
+  }
+  const reqYears = requiredYears(jobNorm);
+  const haveYears = st?.yearsOfExperience ?? inferYears(norm);
+  let yearsScore: number;
+  if (reqYears === null) yearsScore = haveYears !== null && haveYears > 0 ? 7 : 4;
+  else if (haveYears === null) yearsScore = 2;
+  else yearsScore = 7 * Math.min(1, haveYears / reqYears);
+  const titleScore = jt.size ? 8 * Math.min(1, titleRatio) : 5;
+  criteria.push({
+    id: "experience",
+    score: round1(clamp(titleScore + yearsScore, WEIGHTS.experience)),
+    max: WEIGHTS.experience,
+    facts: { jobTitle, titleMatchPct: Math.round(titleRatio * 100), requiredYears: reqYears, resumeYears: haveYears },
+  });
+  if (jt.size && titleRatio < 0.5) recs.push({ code: "align_title", params: { title: jobTitle } });
+  if (reqYears !== null && haveYears !== null && haveYears < reqYears) weaknesses.push({ code: "years_short", params: { have: haveYears, need: reqYears } });
+  if (reqYears !== null && haveYears === null) recs.push({ code: "show_dates", params: { need: reqYears } });
+  if (reqYears !== null && haveYears !== null && haveYears >= reqYears) strengths.push({ code: "years_ok", params: { have: haveYears, need: reqYears } });
+
+  // ---- 4. Education ----
+  const reqLevel = degreeLevel(jobNorm);
+  const haveLevel = st ? Math.max(0, ...st.degrees.map((d) => degreeLevel(normalizeText(d)))) : degreeLevel(norm);
+  const hasEducation = st ? st.sectionCount.education > 0 : findSections(norm).found.education;
+  let eduScore: number;
+  if (reqLevel === 0) eduScore = hasEducation ? 10 : 6;
+  else if (haveLevel >= reqLevel) eduScore = 10;
+  else if (haveLevel > 0) eduScore = 5;
+  else eduScore = hasEducation ? 4 : 1;
+  criteria.push({ id: "education", score: eduScore, max: WEIGHTS.education, facts: { requiredLevel: reqLevel, resumeLevel: haveLevel, hasEducation } });
+  if (reqLevel > 0 && haveLevel < reqLevel) {
+    if (haveLevel === 0) recs.push({ code: "state_degree" });
+    else weaknesses.push({ code: "degree_below", params: { need: reqLevel } });
+  }
+
+  // ---- 5. Summary quality ----
+  const sections = findSections(norm);
+  const summary = st ? st.summary : sections.summary;
+  const sIdx = indexText(summary);
+  const sumKw = kwResults.filter((k) => k.variants.some((v) => containsPhrase(sIdx, v))).length;
+  let sumScore = 0;
+  if (summary.length >= 80) sumScore += 1;
+  if (summary.length >= 150 && summary.length <= 900) sumScore += 1;
+  if (sumKw >= 2) sumScore += 2;
+  else if (sumKw === 1) sumScore += 1;
+  if (jt.size && titleTokens(summary).some((x) => jt.has(x))) sumScore += 1;
+  criteria.push({ id: "summary", score: clamp(sumScore, WEIGHTS.summary), max: WEIGHTS.summary, facts: { length: summary.length, keywordsInSummary: sumKw } });
+  if (!summary) recs.push({ code: "add_summary" });
+  else if (summary.length < 150) recs.push({ code: "extend_summary" });
+  if (summary && sumKw < 2 && missingKw.length + kwResults.length > 0) recs.push({ code: "summary_keywords" });
+
+  // ---- 6. Contact details ----
+  const email = st?.email || /[\w.+-]+@[\w-]+\.[\w.]+/.exec(rawText)?.[0] || "";
+  const phone = st?.phone || /(\+?\d[\d\s-]{7,}\d)/.exec(rawText)?.[0] || "";
+  const location = st?.location || "";
+  const linkedin = st?.linkedin || (/linkedin\.com/i.test(rawText) ? "linkedin" : "");
+  const contactScore = (email ? 2 : 0) + (phone ? 2 : 0) + (location || linkedin ? 1 : 0);
+  criteria.push({ id: "contact", score: contactScore, max: WEIGHTS.contact, facts: { email: !!email, phone: !!phone, location: !!location, linkedin: !!linkedin } });
+  if (!email) recs.push({ code: "add_email" });
+  if (!phone) recs.push({ code: "add_phone" });
+  if (contactScore === WEIGHTS.contact) strengths.push({ code: "contact_complete" });
+
+  // ---- 7. Format & parseability ----
+  let fmt: number;
+  const fmtFacts: Criterion["facts"] = { textLength: rawText.length };
+  if (resume.source === "builder") {
+    fmt = 10;
+    fmtFacts.builder = true;
+  } else {
+    const letters = (rawText.match(/[\p{L}]/gu) ?? []).length;
+    const presentationForms = (rawText.match(/[ﭐ-﷿ﹰ-﻿]/g) ?? []).length;
+    const standard = (["experience", "education", "skills"] as const).filter((k) => sections.found[k]).length;
+    fmt = 0;
+    if (rawText.length >= 300) fmt += 3;
+    else if (rawText.length >= 100) fmt += 1;
+    fmt += Math.round((4 * standard) / 3);
+    if (letters > 0 && presentationForms / letters < 0.02) fmt += 2;
+    if (rawText.length >= 300 && rawText.length <= 20000) fmt += 1;
+    Object.assign(fmtFacts, { standardSections: standard, garbled: letters > 0 && presentationForms / letters >= 0.02 });
+    if (rawText.length < 100) weaknesses.push({ code: "text_not_extractable" });
+    if (standard < 3) recs.push({ code: "standard_headings", params: { missing: (["experience", "education", "skills"] as const).filter((k) => !sections.found[k]) } });
+    if (resume.fileType === "pdf" && /[؀-ۿ]/.test(rawText)) recs.push({ code: "docx_for_arabic" });
+  }
+  criteria.push({ id: "format", score: clamp(fmt, WEIGHTS.format), max: WEIGHTS.format, facts: fmtFacts });
+
+  const score = Math.round(clamp(criteria.reduce((n, c) => n + c.score, 0), 100));
+  return {
+    score,
+    criteria,
+    keywords: kwResults.map((k) => ({ term: k.term, category: k.category, found: k.found, weight: round1(k.weight) })),
+    strengths,
+    weaknesses,
+    recommendations: recs,
+    engineVersion: ENGINE_VERSION,
+  };
+}

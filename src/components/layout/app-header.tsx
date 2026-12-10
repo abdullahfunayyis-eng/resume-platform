@@ -5,12 +5,13 @@ import type { Dictionary } from "@/i18n/get-dictionary";
 import { signOut } from "@/lib/auth/actions";
 import { LanguageSwitcher } from "./language-switcher";
 
-type NavKey = "dashboard" | "resumes" | "templates";
+type NavKey = "dashboard" | "resumes" | "ats" | "templates";
 
 export function AppHeader({ lang, dict, active }: { lang: Locale; dict: Dictionary; active?: NavKey }) {
   const items: { key: NavKey; href: string }[] = [
     { key: "dashboard", href: `/${lang}/dashboard` },
     { key: "resumes", href: `/${lang}/resumes` },
+    { key: "ats", href: `/${lang}/ats` },
     { key: "templates", href: `/${lang}/templates` },
   ];
   return (

@@ -9,6 +9,10 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  experimental: {
+    // Resume uploads (max 4 MB file) for ATS analysis; Vercel caps bodies at 4.5 MB.
+    serverActions: { bodySizeLimit: "4.3mb" },
+  },
   // Headless Chromium for PDF export must not be bundled.
   serverExternalPackages: ["@sparticuz/chromium", "puppeteer-core"],
   outputFileTracingIncludes: {
