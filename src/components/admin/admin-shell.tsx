@@ -25,7 +25,7 @@ export function AdminShell({ lang, dict, ctx, active, badge, children }: { lang:
           <p className="font-bold">{t.title}</p>
           <span className="rounded-full bg-white/15 px-3 py-0.5 text-xs font-semibold">{t.badge[ctx.role]}</span>
         </div>
-        <nav aria-label={t.title} className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 pb-2 text-sm">
+        <nav aria-label={t.title} className="mx-auto flex max-w-6xl flex-wrap gap-1 px-4 pb-2 text-sm">
           {TABS.map((tab) => (
             <Link
               key={tab.key}
