@@ -15,7 +15,8 @@ create table if not exists auth.users (
   instance_id uuid, id uuid primary key, aud text, role text, email text unique,
   encrypted_password text, email_confirmed_at timestamptz,
   raw_app_meta_data jsonb default '{}', raw_user_meta_data jsonb default '{}',
-  created_at timestamptz default now(), updated_at timestamptz default now()
+  created_at timestamptz default now(), updated_at timestamptz default now(),
+  last_sign_in_at timestamptz, banned_until timestamptz
 );
 create table if not exists auth.identities (
   id uuid primary key, user_id uuid references auth.users(id) on delete cascade,

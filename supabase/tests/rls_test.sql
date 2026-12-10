@@ -148,6 +148,42 @@ select tests.as_anon();
 select tests.ok((select count(*) = 7 from public.resume_templates), 'inactive template hidden from public');
 commit;
 
+-- ---------- Admin panel functions (006) ----------
+begin;
+select tests.as_user('aaaaaaaa-0000-4000-8000-000000000001');
+select tests.expect_error($$select * from public.admin_list_users()$$, 'normal user cannot list users');
+select tests.expect_error($$select * from public.admin_daily()$$, 'normal user cannot read daily stats');
+select tests.expect_error($$select public.admin_grant_role('a@example.test', 'super_admin')$$, 'normal user cannot grant themselves a role');
+select tests.expect_error($$insert into public.activity_logs (user_id, action) values ('aaaaaaaa-0000-4000-8000-000000000001', 'admin.role.granted')$$, 'normal user cannot forge admin audit entries');
+commit;
+
+begin;
+select tests.as_user('bbbbbbbb-0000-4000-8000-000000000002');
+select tests.ok((select count(*) = 2 and max(total_count) = 2 from public.admin_list_users()), 'admin lists all users');
+select tests.ok((select resumes = 1 from public.admin_list_users('a@example') where email = 'a@example.test'), 'admin sees counts per user (search works)');
+select tests.ok((select count(*) = 30 from public.admin_daily(30)), 'daily series has one row per day');
+select tests.ok((select public.admin_grant_role('A@Example.test', 'moderator') = 'aaaaaaaa-0000-4000-8000-000000000001'), 'super admin grants a role by e-mail (case-insensitive)');
+select tests.expect_error($$select public.admin_grant_role('nobody@example.test', 'admin')$$, 'unknown e-mail is rejected');
+select tests.expect_error($$select public.admin_revoke_role('bbbbbbbb-0000-4000-8000-000000000002')$$, 'super admin cannot revoke own role');
+select tests.ok((select count(*) >= 1 from public.admin_audit() where action = 'admin.role.granted' and target_email = 'a@example.test'), 'role change is in the audit trail');
+commit;
+
+begin;
+select tests.as_user('aaaaaaaa-0000-4000-8000-000000000001');
+select tests.ok((select public.is_admin()), 'moderator is an admin');
+select tests.expect_error($$select public.admin_grant_role('a@example.test', 'super_admin')$$, 'moderator cannot escalate to super admin');
+select tests.ok((select count(*) = 2 from public.admin_list_users()), 'moderator can list users');
+commit;
+
+begin;
+select tests.as_user('bbbbbbbb-0000-4000-8000-000000000002');
+select public.admin_revoke_role('aaaaaaaa-0000-4000-8000-000000000001');
+commit;
+begin;
+select tests.as_user('aaaaaaaa-0000-4000-8000-000000000001');
+select tests.ok((select not public.is_admin()), 'revoked role takes effect');
+commit;
+
 -- ---------- Timestamps & account deletion ----------
 select tests.ok((select updated_at >= created_at from public.resumes where id = 'aaaaaaaa-1111-4000-8000-000000000001'), 'updated_at maintained');
 delete from auth.users where id = 'aaaaaaaa-0000-4000-8000-000000000001';

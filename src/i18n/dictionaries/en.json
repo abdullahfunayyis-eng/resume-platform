@@ -654,5 +654,138 @@
       "unknown": "Something went wrong."
     },
     "banner": "We imported your resume from the file. Review every step before using it; the import may have split some fields incorrectly."
+  },
+  "adminPanel": {
+    "title": "Admin panel",
+    "badge": {
+      "super_admin": "Super admin",
+      "admin": "Admin",
+      "moderator": "Moderator"
+    },
+    "nav": {
+      "overview": "Overview",
+      "users": "Users",
+      "messages": "Messages",
+      "admins": "Admins",
+      "templates": "Templates",
+      "system": "System"
+    },
+    "privacy": "This panel shows account data and counts only; resume, letter and job-ad content is never visible to any admin.",
+    "setup": {
+      "title": "Admin panel setup",
+      "intro": "The admin panel isn't enabled yet. It needs two Environment Variables in Vercel:",
+      "step1": "SUPABASE_SECRET_KEY: a new secret key from Supabase → Project Settings → API Keys → Secret keys. Never share it or put it in code.",
+      "step2": "ADMIN_BOOTSTRAP_EMAIL: the e-mail of the account that becomes the first super admin (must be confirmed).",
+      "step3": "Redeploy, then sign in with that e-mail and open this page; the role is granted automatically, once.",
+      "note": "Once a super admin exists this variable is never used again; manage other roles from the Admins page."
+    },
+    "period": "Period",
+    "days": "{n} days",
+    "cards": {
+      "users": "Users",
+      "resumes": "Resumes",
+      "analyses": "ATS analyses",
+      "letters": "Cover letters",
+      "ai": "AI requests",
+      "errors": "Errors",
+      "new": "+{n} in period"
+    },
+    "chartTitle": "Daily activity",
+    "chartUsers": "New users",
+    "chartAnalyses": "Analyses",
+    "eventsTitle": "Feature usage",
+    "eventsEmpty": "No events in this period.",
+    "event": "Event",
+    "count": "Count",
+    "events": {
+      "resume.created": "Resume created",
+      "resume.duplicated": "Resume duplicated",
+      "resume.deleted": "Resume deleted",
+      "resume.export.pdf": "PDF download",
+      "resume.export.docx": "Word download",
+      "resume.imported": "Resume imported",
+      "resume.tailored": "Resume tailored",
+      "resume.translated": "Resume translated",
+      "ats.analysis": "ATS analysis",
+      "cover_letter.created.local": "Letter (local engine)",
+      "cover_letter.created.ai": "Letter (AI)",
+      "ai.consent.granted": "AI consent granted",
+      "ai.consent.revoked": "AI consent withdrawn",
+      "resume.import.preview.pdf": "PDF read for import",
+      "resume.import.preview.docx": "Word file read for import"
+    },
+    "openMessages": "Messages awaiting reply: {n}",
+    "users": {
+      "search": "Search by e-mail or name",
+      "searchBtn": "Search",
+      "total": "{n} users",
+      "joined": "Joined",
+      "lastSeen": "Last sign-in",
+      "never": "Never",
+      "counts": "{r} resumes · {a} analyses · {l} letters",
+      "unconfirmed": "E-mail not confirmed",
+      "suspended": "Suspended",
+      "suspend": "Suspend account",
+      "reactivate": "Reactivate",
+      "confirmSuspend": "Suspending this account blocks sign-in until you reactivate it. Continue?",
+      "prev": "Previous",
+      "next": "Next",
+      "empty": "No results."
+    },
+    "messages": {
+      "open": "Awaiting reply",
+      "all": "All",
+      "empty": "No messages.",
+      "reply": "Reply by e-mail",
+      "handled": "Handled",
+      "markHandled": "Mark as handled",
+      "reopen": "Reopen"
+    },
+    "admins": {
+      "listTitle": "Role holders",
+      "you": "You",
+      "revoke": "Revoke role",
+      "confirmRevoke": "Revoke this account's role?",
+      "grantTitle": "Grant a role",
+      "email": "Account e-mail (must be registered)",
+      "role": "Role",
+      "grant": "Grant",
+      "rolesHelp": "Super admin: everything. Admin: users, templates and messages. Moderator: view and handle messages.",
+      "onlySuper": "Only a super admin can manage roles.",
+      "granted": "Role granted."
+    },
+    "templates": {
+      "active": "Active",
+      "inactive": "Disabled",
+      "enable": "Enable",
+      "disable": "Disable",
+      "help": "A disabled template disappears from the library and from template choice for new resumes; resumes already using it are unaffected."
+    },
+    "system": {
+      "config": "Configuration",
+      "secretKey": "Secret key (SUPABASE_SECRET_KEY)",
+      "bootstrap": "First admin e-mail (ADMIN_BOOTSTRAP_EMAIL)",
+      "aiProvider": "AI provider",
+      "aiOff": "Off — the free local engine is used",
+      "set": "Set",
+      "missing": "Not set",
+      "errorsTitle": "Recent errors",
+      "errorsEmpty": "No errors recorded.",
+      "auditTitle": "Admin audit trail",
+      "auditEmpty": "No actions yet.",
+      "actor": "By",
+      "target": "On",
+      "when": "When"
+    },
+    "errors": {
+      "forbidden": "Your role doesn't allow this action.",
+      "not_found": "Account or item not found.",
+      "self": "You can't do this to your own account.",
+      "is_admin": "An admin account can't be suspended; revoke the role first.",
+      "no_secret_key": "This action needs SUPABASE_SECRET_KEY set in Vercel.",
+      "invalid": "Invalid data.",
+      "unknown": "Something went wrong."
+    },
+    "done": "Done."
   }
 }

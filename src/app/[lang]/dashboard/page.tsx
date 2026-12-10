@@ -4,6 +4,7 @@ import { resolveLang } from "@/i18n/page-helpers";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { isLocale } from "@/i18n/config";
 import { requireUser } from "@/lib/auth/session";
+import { getAdminRole } from "@/lib/admin/guard";
 import { createResume } from "@/lib/resume/actions";
 import { signOut } from "@/lib/auth/actions";
 import { listResumes } from "@/lib/resume/queries";
@@ -26,13 +27,19 @@ export default async function DashboardPage({ params, searchParams }: PageProps<
   const user = await requireUser(lang, "/dashboard");
   const sp = await searchParams;
   const t = dict.dashboard;
-  const [resumes, reports] = await Promise.all([listResumes(), listAnalyses(3)]);
+  const [resumes, reports, admin] = await Promise.all([listResumes(), listAnalyses(3), getAdminRole()]);
   const last = resumes[0];
 
   return (
     <>
       <AppHeader lang={lang} dict={dict} active="dashboard" />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+        {admin && (
+          <Link href={`/${lang}/admin`} className="mb-4 flex items-center justify-between rounded-xl bg-navy-900 px-4 py-3 text-sm font-semibold text-white">
+            <span>🛡 {dict.adminPanel.title}</span>
+            <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs">{dict.adminPanel.badge[admin.role]}</span>
+          </Link>
+        )}
         {sp.password === "updated" && (
           <div className="mb-6">
             <FormAlert tone="success">{t.passwordUpdated}</FormAlert>
