@@ -6,8 +6,9 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { ButtonLink } from "@/components/ui/button-link";
 
-export default async function HomePage({ params }: PageProps<"/[lang]">) {
+export default async function HomePage({ params, searchParams }: PageProps<"/[lang]">) {
   const { lang } = await params;
+  const sp = await searchParams;
   if (!isLocale(lang)) notFound();
   const dict = await getDictionary(lang);
   const t = dict.home;
@@ -28,6 +29,11 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
     <>
       <SiteHeader lang={lang} dict={dict} />
       <main className="flex-1">
+        {sp.account === "deleted" && (
+          <div className="mx-auto max-w-3xl px-4 pt-6">
+            <p role="status" className="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-900">{dict.settings.deletedNotice}</p>
+          </div>
+        )}
         {/* Hero */}
         <section className="bg-gradient-to-b from-brand-50 to-white">
           <div className="mx-auto max-w-6xl px-4 py-16 text-center sm:py-24">

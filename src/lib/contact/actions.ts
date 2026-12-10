@@ -4,10 +4,11 @@ import { z } from "zod";
 import { defaultLocale, isLocale } from "@/i18n/config";
 import { getCurrentUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
+import { allow, clientIp } from "@/lib/rate-limit";
 
 export type ContactState = {
   status: "idle" | "error" | "success";
-  error?: "invalid" | "unknown";
+  error?: "invalid" | "unknown" | "rateLimited";
   fields?: Partial<Record<"name" | "email" | "subject" | "message", "required" | "invalidEmail" | "tooShort" | "tooLong">>;
   values?: Record<string, string>;
 };
@@ -45,6 +46,7 @@ export async function sendContactMessage(_prev: ContactState, formData: FormData
     return { status: "error", error: "invalid", fields, values };
   }
 
+  if (!allow("contact-ip", await clientIp(), 5, 3_600_000)) return { status: "error", error: "rateLimited", values };
   const user = await getCurrentUser();
   const supabase = await createClient();
   const { error } = await supabase.from("contact_messages").insert({

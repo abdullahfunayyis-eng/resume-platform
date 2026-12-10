@@ -5,7 +5,7 @@
 export type LegalSection = { id: string; title: string; paragraphs?: string[]; bullets?: string[] };
 export type LegalDoc = { title: string; description: string; updated: string; sections: LegalSection[] };
 
-const UPDATED = "2026-12-09";
+const UPDATED = "2026-12-10";
 
 export const privacy: Record<"ar" | "en", LegalDoc> = {
   ar: {
@@ -28,6 +28,8 @@ export const privacy: Record<"ar" | "en", LegalDoc> = {
           "بيانات الحساب: الاسم والبريد الإلكتروني. كلمة المرور تُحفظ مشفرة لدى مزود خدمة الدخول ولا نطّلع عليها.",
           "محتوى السير الذاتية الذي تدخله: بيانات التواصل والخبرات والتعليم والمهارات وغيرها.",
           "نصوص إعلانات الوظائف التي تضيفها للتحليل، ونتائج التحليل.",
+          "خطابات التقديم التي تنشئها، وطلبات التوظيف التي تسجلها للمتابعة (الجهة، والمسمى، والحالة، والتواريخ، وملاحظاتك).",
+          "ملفات السير التي ترفعها للتحليل أو الاستيراد تُقرأ في الذاكرة لحظة الطلب ولا تُحفظ. وإجاباتك في التدريب على المقابلات تبقى على جهازك فقط ولا تُرسل إلينا.",
           "رسائل نموذج «تواصل معنا»: الاسم والبريد ونص الرسالة.",
           "بيانات تقنية محدودة لتشغيل الخدمة وحمايتها، مثل سجلات الأخطاء وعدد الطلبات. لا نسجّل محتوى سيرتك الذاتية في سجلات الأخطاء.",
         ],
@@ -89,7 +91,7 @@ export const privacy: Record<"ar" | "en", LegalDoc> = {
           "سحب موافقتك على أي معالجة اختيارية.",
         ],
         paragraphs: [
-          "سيتوفر تنزيل البيانات وحذف الحساب مباشرة من إعدادات الحساب. وإلى حين توفرهما، يمكنك طلبهما من صفحة «تواصل معنا» وسننفذ الطلب.",
+          "يمكنك تعديل بياناتك وتنزيل نسخة كاملة منها (ملف JSON) وحذف حسابك نهائياً مباشرة من «إعدادات الحساب». يتم الحذف فوراً ويشمل السير والتحليلات والخطابات والطلبات، ويبقى في سجل التشغيل أثر مجهول الهوية بأن حساباً حُذف دون أي بيانات شخصية. ولأي طلب آخر استخدم صفحة «تواصل معنا».",
         ],
       },
       {
@@ -133,6 +135,8 @@ export const privacy: Record<"ar" | "en", LegalDoc> = {
           "Account data: your name and email. Your password is stored encrypted by our sign-in provider and is never visible to us.",
           "The resume content you enter: contact details, experience, education, skills and so on.",
           "Job postings you add for analysis, and the analysis results.",
+          "Cover letters you create, and job applications you track (company, title, status, dates and your notes).",
+          "Resume files you upload for analysis or import are read in memory at the time of the request and never stored. Your interview practice answers stay on your device and are never sent to us.",
           "Contact form messages: your name, email and message.",
           "Limited technical data needed to run and protect the service, such as error logs and request counts. We never write your resume content to error logs.",
         ],
@@ -194,7 +198,7 @@ export const privacy: Record<"ar" | "en", LegalDoc> = {
           "Withdraw consent for any optional processing.",
         ],
         paragraphs: [
-          "Data download and account deletion will be available directly in account settings. Until then, you can request them through the Contact page and we'll carry them out.",
+          "You can edit your data, download a full copy (JSON file) and permanently delete your account directly in Account settings. Deletion is immediate and covers resumes, analyses, letters and applications; the activity log keeps only an anonymous record that an account was deleted, with no personal data. For any other request, use the Contact page.",
         ],
       },
       {

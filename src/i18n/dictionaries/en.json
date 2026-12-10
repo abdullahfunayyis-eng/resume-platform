@@ -332,7 +332,8 @@
       "tooShort": "Message is too short (at least 10 characters).",
       "tooLong": "Text is longer than allowed.",
       "unknown": "We couldn't send your message. Please try again.",
-      "invalid": "Please check the highlighted fields."
+      "invalid": "Please check the highlighted fields.",
+      "rateLimited": "You've sent several messages in a short time; try again in an hour."
     }
   },
   "legal": {
@@ -925,5 +926,69 @@
       "unknown": "Something went wrong."
     },
     "cta": "Practise the interview for this job"
+  },
+  "settings": {
+    "title": "Account settings",
+    "nav": "Settings",
+    "profile": {
+      "title": "Profile",
+      "fullName": "Full name",
+      "email": "E-mail",
+      "emailHint": "To change your e-mail, contact us.",
+      "locale": "Preferred interface language",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Changes saved."
+    },
+    "password": {
+      "title": "Password",
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "Confirm new password",
+      "hint": "At least 8 characters, with a letter and a number.",
+      "save": "Change password",
+      "saved": "Password changed."
+    },
+    "sessions": {
+      "title": "Sessions",
+      "text": "If you used a public device or suspect someone accessed your account, sign out everywhere and then change your password.",
+      "button": "Sign out of all devices"
+    },
+    "privacy": {
+      "title": "Privacy and your data",
+      "aiTitle": "External AI",
+      "aiOff": "Currently off on the platform; all assistants run on a local engine and no text is sent to any outside party.",
+      "aiOn": "On for the platform, and used for your account only with your consent.",
+      "aiConsented": "You consented to external processing.",
+      "aiNotConsented": "Not consented; local processing only.",
+      "exportTitle": "Download your data",
+      "exportText": "One JSON file with everything you stored: your account, resumes with all sections, analyses, letters and applications.",
+      "exportButton": "Download my data",
+      "training": "We never use your resume content to train any AI model.",
+      "policy": "Privacy policy"
+    },
+    "delete": {
+      "title": "Delete account permanently",
+      "text": "Deletes your account and everything in it: resumes, analyses, letters and applications. This can't be undone. Download your data first if you want a copy.",
+      "confirm": "To confirm, type: DELETE",
+      "password": "Password",
+      "button": "Delete my account permanently",
+      "deleting": "Deleting…"
+    },
+    "errors": {
+      "required": "This field is required.",
+      "wrongPassword": "Incorrect password.",
+      "confirmPhrase": "Type the phrase exactly.",
+      "lastSuperAdmin": "You're the only super admin; grant the super admin role to another account first in the admin panel.",
+      "noSecretKey": "Deletion is unavailable because the server isn't fully configured. Please contact us.",
+      "rateLimited": "Too many attempts; wait a little and try again.",
+      "sessionExpired": "Your session ended; please sign in again.",
+      "passwordTooShort": "Password is too short (at least 8 characters).",
+      "passwordWeak": "It must contain a letter and a number.",
+      "passwordMismatch": "Passwords don't match.",
+      "unknown": "Something went wrong; please try again."
+    },
+    "deletedNotice": "Your account and all its data were permanently deleted. Thank you for using the platform.",
+    "signedOutAll": "You were signed out of all devices. Please sign in again."
   }
 }

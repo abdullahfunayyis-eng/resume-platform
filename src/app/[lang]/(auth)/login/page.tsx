@@ -36,6 +36,11 @@ export default async function LoginPage({ params, searchParams }: PageProps<"/[l
         </>
       }
     >
+      {sp.signedOut === "all" && (
+        <div className="mb-4">
+          <FormAlert tone="success">{dict.settings.signedOutAll}</FormAlert>
+        </div>
+      )}
       {isSupabaseConfigured() ? (
         <LoginForm lang={lang} t={t} next={next || undefined} linkError={sp.error === "link"} />
       ) : (

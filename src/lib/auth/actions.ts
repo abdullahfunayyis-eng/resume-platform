@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { defaultLocale, isLocale, type Locale } from "@/i18n/config";
 import { getSiteUrl } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
+import { allow, clientIp } from "@/lib/rate-limit";
 import {
   fieldErrors,
   forgotPasswordSchema,
@@ -44,6 +45,8 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
     acceptTerms: str(formData, "acceptTerms"),
   });
   if (!parsed.success) return { status: "error", fields: fieldErrors(parsed.error), values };
+  // Supabase limits auth e-mails itself; this stops one address from burning the shared quota.
+  if (!allow("signup-ip", await clientIp(), 5, 3_600_000)) return { status: "error", error: "rateLimited", values };
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
@@ -68,6 +71,7 @@ export async function signIn(_prev: AuthState, formData: FormData): Promise<Auth
   const values = { email: str(formData, "email") ?? "" };
   const parsed = signInSchema.safeParse({ email: str(formData, "email"), password: str(formData, "password") });
   if (!parsed.success) return { status: "error", fields: fieldErrors(parsed.error), values };
+  if (!allow("signin-ip", await clientIp(), 20, 900_000)) return { status: "error", error: "rateLimited", values };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
@@ -81,6 +85,7 @@ export async function requestPasswordReset(_prev: AuthState, formData: FormData)
   const values = { email: str(formData, "email") ?? "" };
   const parsed = forgotPasswordSchema.safeParse({ email: str(formData, "email") });
   if (!parsed.success) return { status: "error", fields: fieldErrors(parsed.error), values };
+  if (!allow("reset-ip", await clientIp(), 5, 3_600_000)) return { status: "error", error: "rateLimited", values };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
