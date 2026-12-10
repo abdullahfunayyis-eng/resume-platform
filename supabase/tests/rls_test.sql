@@ -42,8 +42,8 @@ select tests.ok((select preferred_locale = 'en' from public.profiles where id = 
 select tests.ok((select preferred_locale = 'ar' from public.profiles where id = 'bbbbbbbb-0000-4000-8000-000000000002'), 'Arabic is the default locale');
 select tests.ok((select count(*) = 8 from public.resume_templates where is_active), '8 active templates seeded');
 select tests.ok(
-  (select count(*) = 19 from pg_tables where schemaname = 'public' and rowsecurity),
-  'RLS enabled on all 19 tables');
+  (select count(*) = 21 from pg_tables where schemaname = 'public' and rowsecurity),
+  'RLS enabled on all 21 tables');
 
 -- ---------- User A creates data ----------
 begin;
@@ -184,11 +184,37 @@ select tests.as_user('aaaaaaaa-0000-4000-8000-000000000001');
 select tests.ok((select not public.is_admin()), 'revoked role takes effect');
 commit;
 
+-- ---------- Job applications (007) ----------
+begin;
+select tests.as_user('aaaaaaaa-0000-4000-8000-000000000001');
+insert into public.job_applications (id, user_id, company, job_title, status, resume_id, follow_up_on)
+values ('aaaaaaaa-7777-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000001', 'شركة الأفق', 'محاسب', 'applied', 'aaaaaaaa-1111-4000-8000-000000000001', current_date + 3);
+update public.job_applications set status = 'interview' where id = 'aaaaaaaa-7777-4000-8000-000000000001';
+update public.job_applications set notes = 'x' where id = 'aaaaaaaa-7777-4000-8000-000000000001';
+select tests.ok((select count(*) = 2 from public.job_application_events where application_id = 'aaaaaaaa-7777-4000-8000-000000000001'), 'status history records insert and each status change only');
+select tests.ok((select jsonb_array_length(public.export_my_data() -> 'job_applications') = 1), 'data export includes applications');
+select tests.expect_error($$insert into public.job_application_events (application_id, status) values ('aaaaaaaa-7777-4000-8000-000000000001', 'offer')$$, 'users cannot forge status history');
+commit;
+
+begin;
+select tests.as_user('bbbbbbbb-0000-4000-8000-000000000002');
+select tests.ok((select count(*) = 0 from public.job_applications), 'B cannot see A applications');
+select tests.ok((select count(*) = 0 from public.job_application_events), 'B cannot see A application history');
+select tests.expect_error($$insert into public.job_applications (user_id, company, job_title, resume_id) values ('bbbbbbbb-0000-4000-8000-000000000002', 'X', 'Y', 'aaaaaaaa-1111-4000-8000-000000000001')$$, 'B cannot link A resume to an application');
+with u as (update public.job_applications set status = 'rejected' returning 1) select tests.ok((select count(*) = 0 from u), 'B cannot change A application');
+commit;
+
+begin;
+select tests.as_user('aaaaaaaa-0000-4000-8000-000000000001');
+select tests.expect_error($$insert into public.job_applications (user_id, company, job_title) values ('aaaaaaaa-0000-4000-8000-000000000001', '', 'Y')$$, 'company is required');
+commit;
+
 -- ---------- Timestamps & account deletion ----------
 select tests.ok((select updated_at >= created_at from public.resumes where id = 'aaaaaaaa-1111-4000-8000-000000000001'), 'updated_at maintained');
 delete from auth.users where id = 'aaaaaaaa-0000-4000-8000-000000000001';
 select tests.ok((select count(*) = 0 from public.resumes), 'deleting the account removes resumes');
 select tests.ok((select count(*) = 0 from public.ats_keywords), 'deleting the account removes analyses and keywords');
 select tests.ok((select count(*) = 0 from public.job_descriptions), 'deleting the account removes job descriptions');
+select tests.ok((select count(*) = 0 from public.job_applications), 'deleting the account removes applications');
 
 \echo 'ALL DATABASE TESTS PASSED'

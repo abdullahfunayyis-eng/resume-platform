@@ -5,6 +5,8 @@ import { getDictionary } from "@/i18n/get-dictionary";
 import { isLocale } from "@/i18n/config";
 import { requireUser } from "@/lib/auth/session";
 import { getAdminRole } from "@/lib/admin/guard";
+import { dueFollowUps } from "@/lib/applications/queries";
+import { DueLabel } from "@/components/applications/due-label";
 import { createResume } from "@/lib/resume/actions";
 import { signOut } from "@/lib/auth/actions";
 import { listResumes } from "@/lib/resume/queries";
@@ -27,7 +29,7 @@ export default async function DashboardPage({ params, searchParams }: PageProps<
   const user = await requireUser(lang, "/dashboard");
   const sp = await searchParams;
   const t = dict.dashboard;
-  const [resumes, reports, admin] = await Promise.all([listResumes(), listAnalyses(3), getAdminRole()]);
+  const [resumes, reports, admin, due] = await Promise.all([listResumes(), listAnalyses(3), getAdminRole(), dueFollowUps()]);
   const last = resumes[0];
 
   return (
@@ -39,6 +41,24 @@ export default async function DashboardPage({ params, searchParams }: PageProps<
             <span>🛡 {dict.adminPanel.title}</span>
             <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs">{dict.adminPanel.badge[admin.role]}</span>
           </Link>
+        )}
+        {due.length > 0 && (
+          <section className="mb-5 rounded-2xl border border-amber-200 bg-amber-50 p-4">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-semibold text-amber-900">⏰ {dict.applications.dueTitle}</h2>
+              <Link href={`/${lang}/applications`} className="text-xs font-semibold text-amber-900 underline">{dict.applications.dueAll}</Link>
+            </div>
+            <ul className="mt-2 space-y-2">
+              {due.map((a) => (
+                <li key={a.id}>
+                  <Link href={`/${lang}/applications/${a.id}`} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white px-3 py-2 text-sm">
+                    <span className="min-w-0 truncate font-medium text-navy-900" dir="auto">{a.job_title} — {a.company}{a.next_step ? ` · ${a.next_step}` : ""}</span>
+                    <DueLabel date={a.follow_up_on!} t={dict.applications} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
         {sp.password === "updated" && (
           <div className="mb-6">

@@ -5,7 +5,7 @@ import type { Dictionary } from "@/i18n/get-dictionary";
 import { signOut } from "@/lib/auth/actions";
 import { LanguageSwitcher } from "./language-switcher";
 
-type NavKey = "dashboard" | "resumes" | "ats" | "coverLetters" | "templates";
+type NavKey = "dashboard" | "resumes" | "ats" | "coverLetters" | "applications" | "templates";
 
 export function AppHeader({ lang, dict, active }: { lang: Locale; dict: Dictionary; active?: NavKey }) {
   const items: { key: NavKey; href: string }[] = [
@@ -13,6 +13,7 @@ export function AppHeader({ lang, dict, active }: { lang: Locale; dict: Dictiona
     { key: "resumes", href: `/${lang}/resumes` },
     { key: "ats", href: `/${lang}/ats` },
     { key: "coverLetters", href: `/${lang}/cover-letters` },
+    { key: "applications", href: `/${lang}/applications` },
     { key: "templates", href: `/${lang}/templates` },
   ];
   return (

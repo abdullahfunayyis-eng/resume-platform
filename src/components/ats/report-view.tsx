@@ -133,6 +133,9 @@ export function ReportView({ lang, dict, r }: { lang: Locale; dict: Dictionary; 
             <Link href={`/${lang}/cover-letters/new?job=${r.job_description_id}${r.resume_id ? `&resume=${r.resume_id}` : ""}`} className={buttonClasses("secondary")}>
               {dict.tailor.letterCta}
             </Link>
+            <Link href={`/${lang}/applications/new?analysis=${r.id}`} className={buttonClasses("secondary")}>
+              + {dict.applications.fromReport}
+            </Link>
           </section>
         )}
         <p className="mt-6 text-xs text-muted">{t.report.engine}: <span dir="ltr">{r.engine_version}</span></p>

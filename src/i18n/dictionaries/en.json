@@ -146,7 +146,8 @@
     "signOut": "Log out",
     "menu": "Menu",
     "ats": "ATS check",
-    "coverLetters": "Cover letters"
+    "coverLetters": "Cover letters",
+    "applications": "Applications"
   },
   "resumes": {
     "title": "My resumes",
@@ -787,5 +788,67 @@
       "unknown": "Something went wrong."
     },
     "done": "Done."
+  },
+  "applications": {
+    "title": "Job applications",
+    "subtitle": "Track every job you apply for: status, the resume and letter used, and when to follow up.",
+    "new": "New application",
+    "empty": "No applications yet. Add the first job you applied for or plan to.",
+    "saved": "Application saved.",
+    "deleted": "Application deleted.",
+    "status": {
+      "saved": "Saved",
+      "applied": "Applied",
+      "interview": "Interview",
+      "offer": "Offer",
+      "rejected": "Rejected",
+      "withdrawn": "Withdrawn"
+    },
+    "summary": "{total} applications · {active} active · {interview} interviews",
+    "followUp": "Follow-up",
+    "due": {
+      "overdue": "{n} days overdue",
+      "today": "Today",
+      "soon": "in {n} days"
+    },
+    "dueTitle": "Follow-ups due",
+    "dueAll": "All applications",
+    "changeStatus": "Change status",
+    "open": "Open",
+    "appliedOn": "Applied on",
+    "updated": "Updated",
+    "form": {
+      "newTitle": "Add application",
+      "editTitle": "Edit application",
+      "company": "Company",
+      "jobTitle": "Job title",
+      "jobUrl": "Job ad link (optional)",
+      "location": "City (optional)",
+      "status": "Status",
+      "appliedOn": "Applied on",
+      "followUpOn": "Follow-up date",
+      "followUpHint": "We'll remind you on your dashboard.",
+      "nextStep": "Next step (optional)",
+      "nextStepPh": "e.g. send experience certificate, call HR",
+      "notes": "Notes (optional)",
+      "resume": "Resume used",
+      "coverLetter": "Cover letter",
+      "none": "— None —",
+      "save": "Save",
+      "saving": "Saving…",
+      "delete": "Delete application",
+      "confirmDelete": "Delete this application permanently?",
+      "history": "Status history",
+      "linkedAnalysis": "Linked ATS report",
+      "viewReport": "View report",
+      "openLink": "Open job ad",
+      "errors": {
+        "required": "This field is required.",
+        "url": "Enter a valid link starting with https://",
+        "invalid": "Invalid value.",
+        "save": "Couldn't save; check the details and try again."
+      }
+    },
+    "fromReport": "Add to my applications"
   }
 }
