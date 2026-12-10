@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { analyzeResume, inferYears, requiredYears } from "./engine";
+import { analyzeResume, guessJobTitle, inferYears, requiredYears } from "./engine";
 import { cleanLabel, extractJobKeywords } from "./keywords";
 import { normalizeText as nt } from "./normalize";
 import { containsPhrase, indexText, normalizeText, phraseStems, repairExtractedArabic, stem } from "./normalize";
 
-import { JOB_AR, JOB_EN, JOB_PROCUREMENT_AR, RESUME_ACCOUNTANT_PDF, RESUME_AR_GOOD, RESUME_AR_UNRELATED, RESUME_EN } from "./engine.test.data";
+import { JOB_AR, JOB_EN, JOB_PROCUREMENT_AR, JOB_PROCUREMENT_REAL, RESUME_ACCOUNTANT_PDF, RESUME_AR_GOOD, RESUME_AR_UNRELATED, RESUME_EN } from "./engine.test.data";
 
 describe("normalisation", () => {
   it("folds Arabic letter variants, diacritics and digits", () => {
@@ -121,6 +121,33 @@ describe("real-case regression (procurement ad vs accountant PDF)", () => {
     expect(contact.facts.location).toBe(true);
     expect(r.strengths.map((s) => s.code)).toEqual(expect.arrayContaining(["degree_ok", "format_ok", "years_ok"]));
     // an accountant is a weak match for a procurement role
+    expect(r.score).toBeLessThan(60);
+  });
+});
+
+describe("real ad from the user (procurement, government)", () => {
+  const k = extractJobKeywords(JOB_PROCUREMENT_REAL);
+  const terms = k.map((x) => x.term);
+  it("reads the title after «مسمى الوظيفة», not the heading", () => {
+    expect(guessJobTitle(JOB_PROCUREMENT_REAL)).toBe("مندوب مشتريات");
+    expect(guessJobTitle("Job description\nAccountant\n...")).toBe("Accountant");
+    expect(guessJobTitle("Job title: Data Analyst\nWe are hiring")).toBe("Data Analyst");
+  });
+  it("does not confuse «السعودي» with Saudization or checking with auditing", () => {
+    expect(k.some((x) => x.groupId === "nitaqat")).toBe(false);
+    expect(k.some((x) => x.groupId === "audit")).toBe(false);
+    expect(terms).not.toContain("السعودي");
+  });
+  it("keeps real procurement terms and phrases", () => {
+    expect(k.some((x) => x.groupId === "procurement")).toBe(true);
+    expect(k.some((x) => x.groupId === "purchase-orders")).toBe(true);
+    expect(terms).toContain("اللوائح التنظيمية");
+    expect(terms).toContain("مطابقة الكميات");
+    expect(terms.some((t) => /^(طريق|دراسة|المباشر|و|لل)/.test(t))).toBe(false);
+  });
+  it("scores an accountant as a partial match", () => {
+    const r = analyzeResume({ source: "upload", fileType: "pdf", text: RESUME_ACCOUNTANT_PDF }, { text: JOB_PROCUREMENT_REAL });
+    expect(r.score).toBeGreaterThan(30);
     expect(r.score).toBeLessThan(60);
   });
 });

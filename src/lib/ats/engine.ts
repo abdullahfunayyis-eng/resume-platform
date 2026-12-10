@@ -121,6 +121,23 @@ function findSections(norm: string) {
   return { found, summary: summary.trim() };
 }
 
+const TITLE_LABEL = /(مسمي الوظيفه|المسمي الوظيفي|اسم الوظيفه|الوظيفه المطلوبه|job title|position title|role title)/;
+const AD_HEADING = /^(الوصف الوظيفي|وصف الوظيفه|الواجبات|المهام|المسؤوليات|نبذه|عن الشركه|عن الوظيفه|المتطلبات|المؤهلات|job description|description|about (the )?(role|job|company)|responsibilities|requirements|overview)\b/;
+
+/** The job title: after a «مسمى الوظيفة» / "Job title" label, else the first line that is not a section heading. */
+export function guessJobTitle(text: string): string {
+  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  for (let i = 0; i < lines.length; i++) {
+    const n = normalizeText(lines[i]);
+    if (!TITLE_LABEL.test(n)) continue;
+    const after = lines[i].split(/[:：]/)[1]?.trim();
+    if (after && after.length <= 80) return after;
+    const next = lines[i + 1];
+    if (next && next.length <= 80) return next;
+  }
+  return lines.find((l) => l.length > 2 && l.length <= 80 && !AD_HEADING.test(normalizeText(l).replace(/[:：]/g, "").trim())) ?? "";
+}
+
 function titleTokens(s: string) {
   return tokenize(normalizeText(s))
     .filter((t) => !isGeneric(t))
@@ -180,7 +197,7 @@ export function analyzeResume(resume: ResumeInput, job: JobInput): AnalysisResul
   criteria.push({ id: "skills", score: round1(skillScore), max: WEIGHTS.skills, facts: skillFacts });
 
   // ---- 3. Experience relevance (title 8 + years 7) ----
-  const jobTitle = (job.title ?? "").trim() || job.text.split(/\r?\n/).map((l) => l.trim()).find((l) => l.length > 2 && l.length <= 80) || "";
+  const jobTitle = (job.title ?? "").trim() || guessJobTitle(job.text);
   const jt = new Set(titleTokens(jobTitle));
   const resumeTitles = st ? [st.targetTitle, ...st.jobTitles] : rawText.split(/\r?\n/).slice(0, 40);
   let titleRatio = 0;

@@ -127,7 +127,8 @@ export function extractJobKeywords(jobText: string): JobKeyword[] {
   const candidates = [...counts.values()]
     .filter((c) => c.stems.every((s) => !covered.has(s)))
     .filter((c) => c.n >= 1.5) // seen twice, or once in the requirements part
-    .sort((a, b) => b.n - a.n || b.stems.length - a.stems.length);
+    // a phrase seen at least twice beats its single words («اللوائح التنظيمية»)
+    .sort((a, b) => Number(b.stems.length > 1 && b.n >= 2) - Number(a.stems.length > 1 && a.n >= 2) || b.n - a.n || b.stems.length - a.stems.length);
 
   const chosen: typeof candidates = [];
   for (const c of candidates) {
