@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/admin/mess
 export default async function AdminMessages({ params, searchParams }: PageProps<"/[lang]/admin/messages">) {
   const { lang, dict } = await resolveLang(params);
   const ctx = await requireAdmin(lang, "/admin/messages");
-  if (ctx === "setup") return <SetupNotice lang={lang} dict={dict} />;
+  if (ctx === "setup" || "issue" in ctx) return <SetupNotice lang={lang} dict={dict} issue={ctx === "setup" ? undefined : ctx.issue} />;
   const t = dict.adminPanel;
   const sp = await searchParams;
   const filter = sp.filter === "all" ? "all" : "open";

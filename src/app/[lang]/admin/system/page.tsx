@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/admin/syst
 export default async function AdminSystem({ params }: PageProps<"/[lang]/admin/system">) {
   const { lang, dict } = await resolveLang(params);
   const ctx = await requireAdmin(lang, "/admin/system");
-  if (ctx === "setup") return <SetupNotice lang={lang} dict={dict} />;
+  if (ctx === "setup" || "issue" in ctx) return <SetupNotice lang={lang} dict={dict} issue={ctx === "setup" ? undefined : ctx.issue} />;
   const t = dict.adminPanel;
   const [errors, audit, open] = await Promise.all([getErrors(), getAudit(), countOpenMessages()]);
   const ai = providerInfo();

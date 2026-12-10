@@ -678,7 +678,16 @@
       "step1": "SUPABASE_SECRET_KEY: a new secret key from Supabase → Project Settings → API Keys → Secret keys. Never share it or put it in code.",
       "step2": "ADMIN_BOOTSTRAP_EMAIL: the e-mail of the account that becomes the first super admin (must be confirmed).",
       "step3": "Redeploy, then sign in with that e-mail and open this page; the role is granted automatically, once.",
-      "note": "Once a super admin exists this variable is never used again; manage other roles from the Admins page."
+      "note": "Once a super admin exists this variable is never used again; manage other roles from the Admins page.",
+      "issueTitle": "We couldn't grant you admin access yet",
+      "issues": {
+        "no_secret_key": "SUPABASE_SECRET_KEY isn't in this deployment. Make sure it's saved for Production, then redeploy.",
+        "admin_exists": "An admin already exists, so ADMIN_BOOTSTRAP_EMAIL is no longer used. Ask the current admin to grant you a role.",
+        "not_confirmed": "Your e-mail isn't confirmed in Supabase. Open the confirmation e-mail, or confirm it in Supabase → Authentication → Users.",
+        "key_rejected": "Supabase rejected the secret key. Copy the full key (starts with sb_secret_) from the ats-resume-platform project, add it again in Vercel and redeploy.",
+        "insert_failed": "The role couldn't be saved. Make sure database update 006–007 was run, then reload."
+      },
+      "issueHint": "Only the owner of the ADMIN_BOOTSTRAP_EMAIL address sees this message."
     },
     "period": "Period",
     "days": "{n} days",

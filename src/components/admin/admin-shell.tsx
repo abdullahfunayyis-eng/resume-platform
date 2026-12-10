@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
-import type { AdminContext } from "@/lib/admin/guard";
+import type { AdminContext, BootstrapIssue } from "@/lib/admin/guard";
 import { AppHeader } from "@/components/layout/app-header";
 
 export type AdminTab = "overview" | "users" | "messages" | "admins" | "templates" | "system";
@@ -47,8 +47,20 @@ export function AdminShell({ lang, dict, ctx, active, badge, children }: { lang:
   );
 }
 
-export function SetupNotice({ lang, dict }: { lang: Locale; dict: Dictionary }) {
+export function SetupNotice({ lang, dict, issue }: { lang: Locale; dict: Dictionary; issue?: BootstrapIssue }) {
   const t = dict.adminPanel.setup;
+  if (issue) {
+    return (
+      <>
+        <AppHeader lang={lang} dict={dict} />
+        <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10">
+          <h1 className="text-2xl font-bold text-navy-900">{t.issueTitle}</h1>
+          <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-900" dir="auto">{t.issues[issue]}</p>
+          <p className="mt-3 text-xs text-muted">{t.issueHint}</p>
+        </main>
+      </>
+    );
+  }
   return (
     <>
       <AppHeader lang={lang} dict={dict} />

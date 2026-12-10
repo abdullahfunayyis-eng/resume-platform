@@ -19,7 +19,7 @@ const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w
 export default async function AdminOverview({ params, searchParams }: PageProps<"/[lang]/admin">) {
   const { lang, dict } = await resolveLang(params);
   const ctx = await requireAdmin(lang, "/admin");
-  if (ctx === "setup") return <SetupNotice lang={lang} dict={dict} />;
+  if (ctx === "setup" || "issue" in ctx) return <SetupNotice lang={lang} dict={dict} issue={ctx === "setup" ? undefined : ctx.issue} />;
   const t = dict.adminPanel;
   const sp = await searchParams;
   const days = PERIODS.find((p) => String(p) === sp.days) ?? 30;

@@ -22,7 +22,7 @@ const SIZE = 25;
 export default async function AdminUsers({ params, searchParams }: PageProps<"/[lang]/admin/users">) {
   const { lang, dict } = await resolveLang(params);
   const ctx = await requireAdmin(lang, "/admin/users");
-  if (ctx === "setup") return <SetupNotice lang={lang} dict={dict} />;
+  if (ctx === "setup" || "issue" in ctx) return <SetupNotice lang={lang} dict={dict} issue={ctx === "setup" ? undefined : ctx.issue} />;
   const t = dict.adminPanel;
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q.slice(0, 100) : "";

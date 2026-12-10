@@ -28,22 +28,37 @@ export const getAdminRole = cache(async (): Promise<AdminContext | null> => {
   return data ? { user, role: data.role as AdminRole } : null;
 });
 
+/** Why the first-admin bootstrap did not run (shown only to the bootstrap e-mail's owner). */
+export type BootstrapIssue = "no_secret_key" | "admin_exists" | "not_confirmed" | "key_rejected" | "insert_failed";
+
 /**
  * First-admin bootstrap. Grants super_admin to the account whose e-mail equals
  * ADMIN_BOOTSTRAP_EMAIL — only while NO admin exists, only for a confirmed
  * e-mail, and only with the server-side secret key. No credentials in code.
  */
-async function tryBootstrap(user: CurrentUser): Promise<boolean> {
+async function tryBootstrap(user: CurrentUser): Promise<true | BootstrapIssue | null> {
   const email = bootstrapEmail();
-  if (!email || !hasSecretKey() || user.email?.toLowerCase() !== email) return false;
+  if (!email || user.email?.toLowerCase() !== email) return null; // not the owner: say nothing
+  if (!hasSecretKey()) return "no_secret_key";
   const { createAdminClient } = await import("@/lib/supabase/admin");
   const admin = createAdminClient();
-  const { count } = await admin.from("admin_roles").select("user_id", { count: "exact", head: true });
-  if ((count ?? 0) > 0) return false;
-  const { data: u } = await admin.auth.admin.getUserById(user.id);
-  if (!u?.user?.email_confirmed_at) return false;
+  const { data: u, error: authError } = await admin.auth.admin.getUserById(user.id);
+  if (authError || !u?.user) {
+    console.error("admin bootstrap: auth admin call failed", authError?.status, authError?.code);
+    return "key_rejected";
+  }
+  if (!u.user.email_confirmed_at) return "not_confirmed";
+  const { count, error: countError } = await admin.from("admin_roles").select("user_id", { count: "exact", head: true });
+  if (countError) {
+    console.error("admin bootstrap: count failed", countError.code);
+    return "key_rejected";
+  }
+  if ((count ?? 0) > 0) return "admin_exists";
   const { error } = await admin.from("admin_roles").insert({ user_id: user.id, role: "super_admin" });
-  if (error) return false;
+  if (error) {
+    console.error("admin bootstrap: insert failed", error.code);
+    return "insert_failed";
+  }
   await admin.from("activity_logs").insert({ user_id: user.id, action: "admin.bootstrap", entity_type: "user", entity_id: user.id });
   return true;
 }
@@ -53,15 +68,18 @@ async function tryBootstrap(user: CurrentUser): Promise<boolean> {
  * existence is not advertised). Returns "setup" when the operator still has
  * to configure the secret key, so the owner sees instructions instead of a 404.
  */
-export async function requireAdmin(lang: Locale, path: string): Promise<AdminContext | "setup"> {
+export async function requireAdmin(lang: Locale, path: string): Promise<AdminContext | "setup" | { issue: BootstrapIssue }> {
   const user = await requireUser(lang, path);
   const ctx = await getAdminRole();
   if (ctx) return ctx;
-  if (await tryBootstrap(user)) {
+  const result = await tryBootstrap(user);
+  if (result === true) {
     const supabase = await createClient();
     const { data } = await supabase.from("admin_roles").select("role").eq("user_id", user.id).maybeSingle();
     if (data) return { user, role: data.role as AdminRole };
+    return { issue: "insert_failed" };
   }
+  if (result) return { issue: result }; // only the bootstrap e-mail's owner gets here
   if (!hasSecretKey() || !bootstrapEmail()) return "setup";
   notFound();
 }

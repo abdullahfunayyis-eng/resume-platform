@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/admin/temp
 export default async function AdminTemplates({ params }: PageProps<"/[lang]/admin/templates">) {
   const { lang, dict } = await resolveLang(params);
   const ctx = await requireAdmin(lang, "/admin/templates");
-  if (ctx === "setup") return <SetupNotice lang={lang} dict={dict} />;
+  if (ctx === "setup" || "issue" in ctx) return <SetupNotice lang={lang} dict={dict} issue={ctx === "setup" ? undefined : ctx.issue} />;
   const t = dict.adminPanel;
   const [templates, open] = await Promise.all([listTemplates(), countOpenMessages()]);
   const editable = can.manageTemplates(ctx.role);
