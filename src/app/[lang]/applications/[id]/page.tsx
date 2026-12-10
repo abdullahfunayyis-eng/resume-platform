@@ -42,6 +42,7 @@ export default async function ApplicationPage({ params }: PageProps<"/[lang]/app
             <h1 className="mb-5 mt-2 text-2xl font-bold text-navy-900" dir="auto">{app.job_title} — {app.company}</h1>
             <div className="mb-5 flex flex-wrap gap-2 text-sm">
               {app.job_url && <a href={app.job_url} target="_blank" rel="noopener noreferrer nofollow" className="rounded-lg border border-line bg-white px-3 py-1.5 font-semibold text-brand-700">↗ {t.form.openLink}</a>}
+              <Link href={`/${lang}/interview?application=${app.id}`} className="rounded-lg border border-line bg-white px-3 py-1.5 font-semibold text-brand-700">🎤 {dict.interview.cta}</Link>
               {app.analysis_id && <Link href={`/${lang}/ats/${app.analysis_id}`} className="rounded-lg border border-line bg-white px-3 py-1.5 font-semibold text-brand-700">{t.form.viewReport}</Link>}
             </div>
             <ApplicationForm

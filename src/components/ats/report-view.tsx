@@ -136,6 +136,9 @@ export function ReportView({ lang, dict, r }: { lang: Locale; dict: Dictionary; 
             <Link href={`/${lang}/applications/new?analysis=${r.id}`} className={buttonClasses("secondary")}>
               + {dict.applications.fromReport}
             </Link>
+            <Link href={`/${lang}/interview?analysis=${r.id}`} className={buttonClasses("secondary")}>
+              🎤 {dict.interview.cta}
+            </Link>
           </section>
         )}
         <p className="mt-6 text-xs text-muted">{t.report.engine}: <span dir="ltr">{r.engine_version}</span></p>

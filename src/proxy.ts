@@ -5,7 +5,7 @@ import { updateSession } from "@/lib/supabase/proxy";
 const LOCALE_COOKIE = "locale";
 
 /** Path prefixes (after the locale) that need a signed-in user. */
-const PROTECTED = ["/dashboard", "/resumes", "/ats", "/cover-letters", "/applications", "/profile", "/settings", "/admin"];
+const PROTECTED = ["/dashboard", "/resumes", "/ats", "/cover-letters", "/applications", "/interview", "/profile", "/settings", "/admin"];
 /** Guest-only pages: signed-in users are sent to their dashboard. */
 const GUEST_ONLY = ["/login", "/register", "/forgot-password"];
 

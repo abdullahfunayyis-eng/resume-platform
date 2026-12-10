@@ -147,7 +147,8 @@
     "menu": "Menu",
     "ats": "ATS check",
     "coverLetters": "Cover letters",
-    "applications": "Applications"
+    "applications": "Applications",
+    "interview": "Interviews"
   },
   "resumes": {
     "title": "My resumes",
@@ -859,5 +860,70 @@
       }
     },
     "fromReport": "Add to my applications"
+  },
+  "interview": {
+    "title": "Interview practice",
+    "subtitle": "Likely questions from the job ad and your resume, with how to structure each answer. We don't write your answers; we help you organise them and strengthen your examples.",
+    "resume": "Resume",
+    "jobTitle": "Job title (optional)",
+    "company": "Company (optional)",
+    "jobText": "Job ad (recommended)",
+    "jobTextHint": "Without it you get the general questions only.",
+    "prepare": "Prepare my questions",
+    "preparing": "Preparing…",
+    "another": "Prepare for another job",
+    "noResumes": "Create your resume first so the questions build on your experience.",
+    "createResume": "Create a resume",
+    "planFor": "Interview questions: {title}",
+    "matched": "In your resume",
+    "gaps": "Asked for in the ad, missing from your resume",
+    "starTitle": "The STAR method",
+    "star": {
+      "s": "Situation: where and when? What was the problem or goal?",
+      "t": "Task: what exactly was your responsibility?",
+      "a": "Action: what did YOU do? (say \"I\", not just \"we\")",
+      "r": "Result: what changed? Add a figure if it's real."
+    },
+    "starHint": "A good answer takes one to two minutes.",
+    "categories": {
+      "intro": "Opening",
+      "motivation": "Motivation & personality",
+      "requirement": "Job requirements",
+      "gap": "Likely gaps",
+      "experience": "From your experience",
+      "practical": "Practical questions"
+    },
+    "why": "Why it's asked:",
+    "tips": "How to answer",
+    "evidence": "From your resume — start here",
+    "useStar": "Answer with STAR",
+    "practice": "Practise your answer",
+    "practiceHint": "Write it as you'd say it. Saved on this device only.",
+    "review": "Review my answer",
+    "words": "{w} words · about {s} seconds spoken",
+    "checks": {
+      "length_short": "Short; add detail and an example",
+      "length_long": "Long; trim to two minutes",
+      "length_ok": "Good length",
+      "situation": "Sets the situation",
+      "action": "Explains what you did",
+      "result": "States the result",
+      "metric": "Includes a figure showing impact",
+      "my_role": "Make your own role clear, not just the team's",
+      "on_topic": "Addresses what the question asks",
+      "filler": "Filler words: {list}"
+    },
+    "checksNote": "This is an automatic check of structure only; it can't judge whether the content is true or strong.",
+    "missingLabel": "Missing",
+    "passedLabel": "Good",
+    "askTitle": "Questions to ask at the end",
+    "printHint": "Tip: practise out loud in front of a mirror or with a friend, and time yourself.",
+    "errors": {
+      "auth": "Your session ended; please sign in again.",
+      "resume": "Choose a resume.",
+      "rate_limited": "Too many requests; try again shortly.",
+      "unknown": "Something went wrong."
+    },
+    "cta": "Practise the interview for this job"
   }
 }
