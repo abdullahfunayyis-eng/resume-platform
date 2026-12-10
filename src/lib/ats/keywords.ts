@@ -114,7 +114,9 @@ export function extractJobKeywords(jobText: string): JobKeyword[] {
         else counts.set(key, { n: boost, label, stems });
       };
       const label = cleanLabel(originalWords[i] ?? t);
-      add(s, label, [s]);
+      // a modifier of a dictionary term («الشراء المباشر») is not a keyword on its own
+      const prevCovered = i > 0 && covered.has(stem(toks[i - 1]));
+      if (!prevCovered) add(s, label, [s]);
       // bigram, unless the next word is a coordinated item («المواد والسلع» = two items)
       if (i + 1 < toks.length && keep[i + 1] && !isConjoined(toks[i + 1])) {
         const s2 = stem(toks[i + 1]);

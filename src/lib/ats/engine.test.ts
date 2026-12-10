@@ -103,6 +103,7 @@ describe("real-case regression (procurement ad vs accountant PDF)", () => {
     expect(terms.some((t) => /\sو/.test(t))).toBe(false); // no «المواد والسلع»
     expect(terms).not.toContain("طريق");
     expect(terms).not.toContain("دراسة");
+    expect(terms).not.toContain("المباشر");
     // purchasing ideas come from the dictionary, each once
     expect(k.filter((x) => x.groupId === "procurement")).toHaveLength(1);
     expect(k.some((x) => x.groupId === "purchase-orders")).toBe(true);
