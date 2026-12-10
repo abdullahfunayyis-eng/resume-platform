@@ -7,12 +7,16 @@ import { StatusSelect } from "@/components/applications/status-select";
 import { DueLabel } from "@/components/applications/due-label";
 import { harnessSaveApplication, harnessSetStatus } from "./actions";
 
+/** yyyy-mm-dd, `d` days from now (test fixture). */
+function iso(d: number) {
+  return new Date(Date.now() + d * 86_400_000).toISOString().slice(0, 10);
+}
+
 /** Local browser-test harness for the application tracker UI. Disabled unless E2E_HARNESS=1. */
 export default async function ApplicationsHarness({ params }: PageProps<"/[lang]/dev/applications-harness">) {
   if (process.env.E2E_HARNESS !== "1") notFound();
   const { lang, dict } = await resolveLang(params);
   const t = dict.applications;
-  const iso = (d: number) => new Date(Date.now() + d * 86_400_000).toISOString().slice(0, 10);
   return (
     <main className="mx-auto max-w-2xl space-y-6 px-4 py-8">
       <div className="flex flex-wrap gap-2" data-testid="due">
