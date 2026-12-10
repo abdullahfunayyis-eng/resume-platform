@@ -25,6 +25,7 @@ export default async function AtsHarness({ params, searchParams }: PageProps<"/[
         job_title: "محاسب أول",
         company: "شركة مثال",
         resume_id: null,
+      job_description_id: null,
         engine_version: res.engineVersion,
         criteria: res.criteria,
         strengths: res.strengths,

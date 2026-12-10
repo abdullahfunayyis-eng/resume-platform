@@ -52,7 +52,7 @@ const isConjoined = (normTok: string) => normTok.startsWith("و") && normTok.len
  * Locates the surface form of a group's first matching term in the original text,
  * word by word (normalisation can change lengths, so character offsets would drift).
  */
-function labelFor(original: string, terms: string[], fallback: string): string {
+export function labelFor(original: string, terms: string[], fallback: string): string {
   const words = [...original.matchAll(/[\p{L}\p{N}][\p{L}\p{N}+#.\-]*/gu)].map((m) => ({
     stem: stem(tokenize(normalizeText(m[0]))[0] ?? ""),
     start: m.index!,

@@ -125,6 +125,16 @@ export function ReportView({ lang, dict, r }: { lang: Locale; dict: Dictionary; 
             </ol>
           ) : <p className="mt-2 text-sm text-muted">{t.report.none}</p>}
         </section>
+        {r.job_description_id && (
+          <section className="mt-4 flex flex-col gap-2 rounded-2xl border border-line bg-white p-5 shadow-sm sm:flex-row">
+            <Link href={`/${lang}/ats/${r.id}/tailor${r.resume_id ? `?resume=${r.resume_id}` : ""}`} className={buttonClasses("primary")}>
+              {dict.tailor.cta}
+            </Link>
+            <Link href={`/${lang}/cover-letters/new?job=${r.job_description_id}${r.resume_id ? `&resume=${r.resume_id}` : ""}`} className={buttonClasses("secondary")}>
+              {dict.tailor.letterCta}
+            </Link>
+          </section>
+        )}
         <p className="mt-6 text-xs text-muted">{t.report.engine}: <span dir="ltr">{r.engine_version}</span></p>
     </main>
   );

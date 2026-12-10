@@ -199,3 +199,31 @@ export async function resumeDocx(doc: ResumeDoc, config: RenderConfig): Promise<
 
   return Packer.toBuffer(document);
 }
+
+/** A cover letter as a plain, editable Word document (RTL for Arabic). */
+export async function letterDocx(content: string, locale: "ar" | "en"): Promise<Buffer> {
+  const rtl = locale === "ar";
+  const font = { ascii: "Arial", hAnsi: "Arial", cs: "Arial", eastAsia: "Arial" };
+  const paragraphs = content.split(/\r?\n/).map(
+    (line) =>
+      new Paragraph({
+        bidirectional: rtl,
+        alignment: rtl ? AlignmentType.RIGHT : AlignmentType.LEFT,
+        spacing: { after: line.trim() ? 60 : 120, line: 300 },
+        children: [
+          new TextRun({
+            text: line,
+            font,
+            size: 24,
+            sizeComplexScript: 24,
+            rightToLeft: rtl,
+            language: rtl ? { value: "ar-SA", bidirectional: "ar-SA" } : { value: "en-US" },
+          }),
+        ],
+      }),
+  );
+  const doc = new Document({
+    sections: [{ properties: { page: { margin: { top: 1134, bottom: 1134, left: 1134, right: 1134 } } }, children: paragraphs }],
+  });
+  return Packer.toBuffer(doc);
+}

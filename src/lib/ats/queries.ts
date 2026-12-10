@@ -19,6 +19,7 @@ export async function listAnalyses(limit = 10): Promise<AnalysisListItem[]> {
 
 export type AnalysisReport = AnalysisListItem & {
   resume_id: string | null;
+  job_description_id: string | null;
   engine_version: string;
   criteria: Criterion[];
   strengths: Note[];
@@ -32,7 +33,7 @@ export async function getAnalysis(id: string): Promise<AnalysisReport | null> {
   const supabase = await createClient();
   const { data: a } = await supabase
     .from("ats_analyses")
-    .select("id, score, created_at, source, file_name, resume_id, engine_version, breakdown, strengths, weaknesses, recommendations, job_descriptions(title, company), ats_keywords(keyword, category, found, weight)")
+    .select("id, score, created_at, source, file_name, resume_id, job_description_id, engine_version, breakdown, strengths, weaknesses, recommendations, job_descriptions(title, company), ats_keywords(keyword, category, found, weight)")
     .eq("id", id)
     .maybeSingle();
   if (!a) return null;
@@ -44,6 +45,7 @@ export async function getAnalysis(id: string): Promise<AnalysisReport | null> {
     source: a.source,
     file_name: a.file_name,
     resume_id: a.resume_id,
+    job_description_id: a.job_description_id,
     engine_version: a.engine_version,
     job_title: jd?.title ?? null,
     company: jd?.company ?? null,

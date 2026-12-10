@@ -145,7 +145,8 @@
     "templates": "Templates",
     "signOut": "Log out",
     "menu": "Menu",
-    "ats": "ATS check"
+    "ats": "ATS check",
+    "coverLetters": "Cover letters"
   },
   "resumes": {
     "title": "My resumes",
@@ -470,5 +471,141 @@
       "education": "Education",
       "skills": "Skills"
     }
+  },
+  "assistant": {
+    "badge": "Assistant",
+    "localNote": "Runs on a free local engine and never adds a number or fact you didn't write. Review each suggestion before applying it.",
+    "aiNote": "Uses an AI provider with your consent; every suggestion is checked automatically so it can't add facts that aren't in your resume.",
+    "consentTitle": "Improve wording with an AI provider (optional)",
+    "consentText": "With your consent, your resume text is sent to an external AI provider only to process your request. It is never used to train a model. You can withdraw consent at any time.",
+    "consentOn": "I agree",
+    "consentOff": "Withdraw consent",
+    "consentGiven": "Consent is on",
+    "working": "Preparing…",
+    "sourceLocal": "Local engine suggestion",
+    "sourceAi": "AI suggestion",
+    "aiRejected": "We rejected the AI suggestion because it added facts that aren't in your resume, and showed the local engine's suggestion instead.",
+    "aiError": "The AI provider couldn't be reached, so we showed the local engine's suggestion.",
+    "errors": {
+      "auth": "Your session ended; please sign in again.",
+      "invalid": "Fix the fields marked in red first.",
+      "rate_limited": "Too many requests in a short time; try again shortly.",
+      "need_title": "Add a target job title or at least one experience entry first.",
+      "empty": "Write some bullets first, then ask to improve them.",
+      "unknown": "Something went wrong; please try again."
+    },
+    "summary": {
+      "button": "Suggest a summary from your details",
+      "jobToggle": "Tailor it to a job ad (optional)",
+      "jobPlaceholder": "Paste the job ad so its required skills come first",
+      "factsUsed": "Facts used from your resume",
+      "apply": "Use this summary",
+      "replaceWarn": "This replaces your current summary.",
+      "dismiss": "Cancel",
+      "facts": {
+        "title": "Title",
+        "years": "Years of experience",
+        "field": "Field",
+        "company": "Employer",
+        "skills": "Skills",
+        "degree": "Degree",
+        "certifications": "Certifications",
+        "languages": "Languages"
+      }
+    },
+    "bullets": {
+      "button": "Improve wording",
+      "title": "Wording suggestions",
+      "noChange": "No change suggested",
+      "apply": "Apply selected",
+      "dismiss": "Cancel",
+      "keep": "Keep original",
+      "notes": {
+        "add_metric": "If you have a real figure (count, %, time), add it yourself — we never invent one.",
+        "too_long": "This bullet is long; consider splitting it.",
+        "too_short": "This bullet is very short; say what you did."
+      }
+    },
+    "skills": {
+      "button": "Suggest skills from your experience",
+      "title": "Skills you mention in your experience but haven't listed",
+      "none": "No extra skills found in your experience text.",
+      "add": "Add",
+      "addAll": "Add all",
+      "added": "Added"
+    },
+    "tailoredBanner": "Your selected changes were applied. Estimated score for this job: {before} → {after}. Review the resume before using it.",
+    "translatedBanner": "The translated copy was created. Review every field before using it; machine translation may need edits."
+  },
+  "letters": {
+    "title": "Cover letters",
+    "subtitle": "Draft a cover letter for each job from your resume details, then edit it freely.",
+    "new": "New letter",
+    "empty": "No letters yet.",
+    "updated": "Last edited",
+    "delete": "Delete",
+    "confirmDelete": "Delete this letter permanently?",
+    "deleted": "Letter deleted.",
+    "newTitle": "New cover letter",
+    "newSubtitle": "We draft it from your resume only; anything we don't know is left in [brackets] for you to fill in.",
+    "resume": "Resume",
+    "noResumes": "Create a resume first so we can draft the letter from it.",
+    "createResume": "Create a resume",
+    "letterLanguage": "Letter language",
+    "company": "Company name (optional)",
+    "jobTitle": "Job title (optional)",
+    "jobText": "Job ad (optional)",
+    "jobTextHint": "Helps pick your most relevant experience and skills.",
+    "otherLanguageNote": "If the letter language differs from your resume's, your experience stays in its original language; translate it yourself.",
+    "generate": "Draft the letter",
+    "generating": "Drafting…",
+    "errors": {
+      "resume": "Choose a resume.",
+      "rate": "Too many requests; try again shortly.",
+      "save": "Couldn't save; please try again."
+    },
+    "editTitle": "Letter title",
+    "content": "Letter text",
+    "newNotice": "This draft uses your resume details only. Fill in anything in [brackets] and review it before sending.",
+    "placeholdersLeft": "Some [bracketed] fields are still empty.",
+    "copy": "Copy text",
+    "copied": "Copied",
+    "download": "Download Word",
+    "back": "All letters",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "saveError": "Couldn't save",
+    "notFound": "Letter not found."
+  },
+  "tailor": {
+    "cta": "Tailor your resume to this job",
+    "letterCta": "Write a cover letter for this job",
+    "title": "Tailor your resume to this job",
+    "subtitle": "Pick only the changes that are true for you. Nothing changes until you press Apply.",
+    "pickResume": "This analysis used an uploaded file; pick one of your resumes on the platform to tailor.",
+    "choose": "Continue",
+    "noResumes": "Build your resume on the platform first to tailor it automatically.",
+    "noJob": "The job ad for this analysis is not available.",
+    "currentScore": "Current score for this resume",
+    "nothing": "No changes to suggest from your details. Add anything missing yourself if it applies to you.",
+    "groups": {
+      "summary": "Professional summary",
+      "reorder": "Skill order",
+      "own": "Skills you mention in your experience",
+      "job": "Skills the ad asks for that you haven't mentioned",
+      "title": "Target job title"
+    },
+    "summaryHint": "A new summary from your details with the required skills first.",
+    "before": "Current",
+    "after": "Suggested",
+    "reorderHint": "Move the skills the ad asks for to the top.",
+    "ownHint": "These appear in your experience text, so listing them is accurate.",
+    "jobHint": "Tick only what you really have; a skill you can't back up hurts you at interview.",
+    "titleHint": "Change it only if it truly describes your experience.",
+    "empty": "(empty)",
+    "asCopy": "Save the changes as a new copy (your original stays as it is)",
+    "apply": "Apply selected",
+    "errorNone": "You didn't select any change.",
+    "errorSave": "Couldn't save; please try again."
   }
 }

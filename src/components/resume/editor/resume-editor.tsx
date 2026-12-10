@@ -26,6 +26,7 @@ import { ExportButtons } from "@/components/resume/export-buttons";
 import { Checkbox, IconButton, Input, Select, TextArea } from "./fields";
 import { ListEditor, newKey, withKeys, type Keyed } from "./list-editor";
 import { useAutosave, type SaveStatus } from "./use-autosave";
+import { AssistantNotice, BulletsAssist, SkillsAssist, SummaryAssist, type AssistApi } from "./assist";
 
 export type EditorTemplate = { id: string; slug: string; name: string; config: RenderConfig & { sectionOrder: SectionKey[] } };
 
@@ -52,9 +53,22 @@ export function ResumeEditor({
   initialDoc,
   templates,
   save,
+  assistT,
+  assistStatus,
+  assistSummary,
+  assistBullets,
+  assistSkills,
+  setAiConsent,
 }: {
   lang: Locale;
   t: Dictionary["editor"];
+  /** Assistant (optional). Passed as separate props so each server action is a direct reference. */
+  assistT?: Dictionary["assistant"];
+  assistStatus?: AssistApi["status"];
+  assistSummary?: AssistApi["summary"];
+  assistBullets?: AssistApi["bullets"];
+  assistSkills?: AssistApi["skills"];
+  setAiConsent?: AssistApi["setConsent"];
   exportT?: Dictionary["export"];
   resumeId: string;
   initialDoc: ResumeDoc;
@@ -73,6 +87,13 @@ export function ResumeEditor({
   const [step, setStep] = useState(0);
   const [showPreview, setShowPreview] = useState(false);
   const topRef = useRef<HTMLDivElement>(null);
+
+  // Recreated each render, so a click always sends the document as the user sees it.
+  const getDoc = () => doc;
+  const A =
+    assistT && assistStatus && assistSummary && assistBullets && assistSkills && setAiConsent
+      ? { api: { status: assistStatus, summary: assistSummary, bullets: assistBullets, skills: assistSkills, setConsent: setAiConsent }, t: assistT, getDoc }
+      : null;
 
   const patch = useCallback((p: Partial<EditorDoc>) => setDoc((d) => ({ ...d, ...p })), []);
   const setPersonal = (p: Partial<ResumeDoc["personal"]>) => setDoc((d) => ({ ...d, personal: { ...d.personal, ...p } }));
@@ -135,6 +156,12 @@ export function ResumeEditor({
         onValue={(v) => patch({ years_of_experience: digits(v, 4) })}
       />
       <TextArea className="sm:col-span-2" rows={6} label={f.professional_summary} hint={t.hints.summary} value={doc.professional_summary} onValue={(v) => patch({ professional_summary: v })} maxLength={3000} />
+      {A && (
+        <div className="space-y-3 sm:col-span-2">
+          <SummaryAssist {...A} current={doc.professional_summary} onApply={(v) => patch({ professional_summary: v.slice(0, 3000) })} />
+          <AssistantNotice api={A.api} t={A.t} />
+        </div>
+      )}
     </div>,
 
     // 3. Experience
@@ -159,7 +186,17 @@ export function ResumeEditor({
             <Checkbox label={f.is_current} checked={e.is_current} onChecked={(v) => up({ is_current: v, ...(v ? { end_date: "" } : {}) })} />
           </div>
           <TextArea className="sm:col-span-2" rows={5} label={f.responsibilities} hint={t.hints.responsibilities} value={e.responsibilities} onValue={(v) => up({ responsibilities: v })} maxLength={5000} />
+          {A && (
+            <div className="sm:col-span-2">
+              <BulletsAssist {...A} text={e.responsibilities} onApply={(v) => up({ responsibilities: v.slice(0, 5000) })} />
+            </div>
+          )}
           <TextArea className="sm:col-span-2" rows={3} label={f.achievements} hint={t.hints.achievements} value={e.achievements} onValue={(v) => up({ achievements: v })} maxLength={5000} />
+          {A && (
+            <div className="sm:col-span-2">
+              <BulletsAssist {...A} text={e.achievements} onApply={(v) => up({ achievements: v.slice(0, 5000) })} />
+            </div>
+          )}
         </>
       )}
     />,
@@ -195,6 +232,18 @@ export function ResumeEditor({
 
     // 5. Skills
     <div key="s5" className="space-y-5">
+      {A && (
+        <SkillsAssist
+          {...A}
+          onAdd={(list) =>
+            setDoc((d) => {
+              const have = new Set(d.skills.map((s) => s.name.trim().toLowerCase()));
+              const fresh = list.filter((x) => !have.has(x.name.toLowerCase())).map((x) => ({ name: x.name.slice(0, 80), category: x.category, _k: newKey() }));
+              return { ...d, skills: [...d.skills, ...fresh].slice(0, 120) };
+            })
+          }
+        />
+      )}
       {SKILL_CATEGORIES.map((cat) => (
         <SkillGroup
           key={cat}
