@@ -1,7 +1,8 @@
 import { chromium } from "playwright";
+// (/templates needs the database, so it is checked by the live smoke test instead.)
 // Visits pages and fails on any Content-Security-Policy violation or page error.
 const base = process.env.BASE_URL || "http://localhost:3000";
-const paths = (process.env.PATHS || "/ar,/en,/ar/login,/ar/register,/ar/templates,/ar/contact,/ar/privacy,/ar/dev/editor-harness,/ar/dev/ats-harness,/ar/dev/import-harness,/ar/dev/interview-harness,/ar/dev/applications-harness").split(",");
+const paths = (process.env.PATHS || "/ar,/en,/ar/login,/ar/register,/ar/contact,/ar/privacy,/ar/dev/editor-harness,/ar/dev/ats-harness,/ar/dev/import-harness,/ar/dev/interview-harness,/ar/dev/applications-harness").split(",");
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 const page = await browser.newPage();
 const problems = [];

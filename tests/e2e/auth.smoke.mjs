@@ -62,7 +62,7 @@ log(page.url().includes("/login?error=link"), "bad callback code -> login with e
 
 // open redirect attempt
 await page.goto(base + "/auth/callback?next=https://evil.com");
-log(new URL(page.url()).host === "localhost:3123", "callback refuses external next");
+log(new URL(page.url()).host === new URL(base).host, "callback refuses external next");
 
 // landing desktop screenshot
 await page.setViewportSize({ width: 1280, height: 800 });

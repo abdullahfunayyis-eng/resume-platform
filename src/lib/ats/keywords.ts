@@ -64,7 +64,12 @@ export function labelFor(original: string, terms: string[], fallback: string): s
     for (let i = 0; i + ts.length <= words.length; i++) {
       if (ts.every((s, j) => words[i + j].stem === s)) {
         const label = original.slice(words[i].start, words[i + ts.length - 1].end).trim();
-        if (label) return ts.length === 1 ? cleanLabel(label) : label;
+        if (!label) continue;
+        // One Arabic word: use the dictionary's own form («محاسب» in an ad → «المحاسبة» the skill)
+        if (ts.length === 1) return /[\u0600-\u06FF]/.test(t) ? t : cleanLabel(label);
+        // A phrase: clean the first word's prefix («والإقفال الشهري» → «الإقفال الشهري»)
+        const [first, ...rest] = label.split(/\s+/);
+        return [cleanLabel(first), ...rest].join(" ");
       }
     }
   }

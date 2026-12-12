@@ -182,7 +182,7 @@ export function analyzeResume(resume: ResumeInput, job: JobInput): AnalysisResul
     skillFacts = { found: found.length, total: jobSkills.length, missing: jobSkills.filter((k) => !k.found).map((k) => k.term) };
     if (found.length === jobSkills.length) strengths.push({ code: "skills_all", params: { n: found.length } });
     else if (found.length / jobSkills.length >= 0.5) strengths.push({ code: "skills_most", params: { found: found.length, total: jobSkills.length } });
-    if (found.length < jobSkills.length) recs.push({ code: "add_skills", params: { items: jobSkills.filter((k) => !k.found).map((k) => k.term).slice(0, 6) } });
+    if (found.length < jobSkills.length) recs.push({ code: "add_skills", params: { items: jobSkills.filter((k) => !k.found).sort((a, b) => b.weight - a.weight).map((k) => k.term).slice(0, 8) } });
   } else {
     // job ad names no known hard skills: fall back to keyword coverage
     skillScore = WEIGHTS.skills * kwCoverage;

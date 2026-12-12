@@ -151,3 +151,14 @@ describe("real ad from the user (procurement, government)", () => {
     expect(r.score).toBeLessThan(60);
   });
 });
+
+describe("recommendation labels", () => {
+  it("names missing skills cleanly, required ones first", () => {
+    const r = analyzeResume({ source: "builder", text: RESUME_AR_UNRELATED }, { text: JOB_AR });
+    const rec = r.recommendations.find((x) => x.code === "add_skills");
+    const items = (rec?.params?.items ?? []) as string[];
+    expect(items.length).toBeGreaterThan(0);
+    for (const i of items) expect(i).not.toMatch(/^و(?!ظيف)/);
+    expect(items).not.toContain("محاسب");
+  });
+});
