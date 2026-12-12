@@ -9,7 +9,7 @@ on:
     inputs:
       site_url:
         description: Site to check
-        default: https://resume-platform-hazel.vercel.app
+        default: https://www.myseera.com.co
 
 permissions:
   contents: read
@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      SITE_URL: ${{ github.event.inputs.site_url || 'https://resume-platform-hazel.vercel.app' }}
+      SITE_URL: ${{ github.event.inputs.site_url || 'https://www.myseera.com.co' }}
       CHROME_PATH: /usr/bin/google-chrome
     steps:
       - uses: actions/checkout@v5

@@ -2,8 +2,8 @@ import { chromium } from "playwright";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 // Smoke test of a deployed site (read-only: no sign-up, no data written).
-//   SITE_URL=https://resume-platform-hazel.vercel.app node tests/live/live.smoke.mjs
-const site = (process.env.SITE_URL || "https://resume-platform-hazel.vercel.app").replace(/\/$/, "");
+//   SITE_URL=https://www.myseera.com.co node tests/live/live.smoke.mjs
+const site = (process.env.SITE_URL || "https://www.myseera.com.co").replace(/\/$/, "");
 const axeSource = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 let failed = 0;
 const log = (ok, msg) => {

@@ -159,7 +159,7 @@ select id, 'super_admin' from auth.users where email = 'you@example.com';
 
 ### 3) إعدادات الدخول في Supabase
 - **Sign In / Providers ← Email:** تفعيل Confirm email، وأقل طول لكلمة المرور 8، وخيار Password requirements على «No required characters» (التطبيق نفسه يشترط حرفاً ورقماً ويقبل الحروف العربية، وخيارات Supabase لا تقبلها).
-- **URL Configuration:** Site URL = رابط الموقع، وفي Redirect URLs: `https://<الموقع>/auth/callback`.
+- **URL Configuration:** Site URL = https://www.myseera.com.co، وفي Redirect URLs: `https://<الموقع>/auth/callback`.
 - **Email OTP expiration:** يبقى 3600 ثانية (ساعة)، كما تذكر الرسائل.
 
 ### 4) قائمة التحقق قبل الإطلاق
