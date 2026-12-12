@@ -21,10 +21,8 @@ SERVER=$!
 trap 'kill $SERVER 2>/dev/null; pkill -P $SERVER 2>/dev/null' EXIT
 for _ in $(seq 1 60); do curl -sf "$BASE_URL/ar" >/dev/null && break; sleep 1; done
 
-# Fixture for the import suite: a Word export of a sample resume
-if [[ ! -f test-results/user-export.docx ]]; then
-  npx vitest run src/lib/import --reporter=dot >/dev/null 2>&1 || true
-fi
+# Sample PDF/Word files for the import suite (made-up data)
+WRITE_FIXTURES=1 npx vitest run src/lib/import/fixtures.test.ts >/dev/null 2>&1 || echo "! could not write import fixtures"
 
 status=0
 for suite in tests/e2e/*.smoke.mjs; do

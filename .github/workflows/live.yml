@@ -1,0 +1,32 @@
+name: Live site check
+
+on:
+  # after each successful Vercel production deployment
+  deployment_status:
+  schedule:
+    - cron: "17 3 * * *" # daily, 06:17 Riyadh
+  workflow_dispatch:
+    inputs:
+      site_url:
+        description: Site to check
+        default: https://resume-platform-hazel.vercel.app
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    if: github.event_name != 'deployment_status' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SITE_URL: ${{ github.event.inputs.site_url || 'https://resume-platform-hazel.vercel.app' }}
+      CHROME_PATH: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node tests/live/live.smoke.mjs

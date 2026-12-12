@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "test:db": "bash scripts/test-db.sh",
     "test:e2e": "bash scripts/test-e2e.sh",
-    "test:all": "npm run lint && npm run typecheck && npm test && npm run test:db && npm run test:e2e"
+    "test:all": "npm run lint && npm run typecheck && npm test && npm run test:db && npm run test:e2e",
+    "test:live": "node tests/live/live.smoke.mjs"
   },
   "dependencies": {
     "@fontsource/ibm-plex-sans-arabic": "^5.3.1",

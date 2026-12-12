@@ -62,7 +62,7 @@ await page.getByText("أسئلة مقابلة").first().waitFor();
 await page.locator("details summary").nth(2).click();
 await scan("interview plan");
 await page.goto(base + "/ar/dev/import-harness");
-await page.setInputFiles("input[type=file]", "test-results/user-export.docx").catch(() => undefined);
+await page.setInputFiles("input[type=file]", "test-results/import-fixture.docx").catch(() => undefined);
 if (await page.locator("input[type=file]").evaluate((i) => i.files.length).catch(() => 0)) {
   await page.getByRole("button", { name: "اقرأ الملف" }).click();
   await page.getByText("هذا ما وجدناه في ملفك").waitFor({ timeout: 30000 });
