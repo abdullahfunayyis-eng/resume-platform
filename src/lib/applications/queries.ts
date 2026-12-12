@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import { ACTIVE, type ApplicationStatus } from "./schema";
+import { ACTIVE, riyadhDate, type ApplicationStatus } from "./schema";
 
 export type Application = {
   id: string; company: string; job_title: string; job_url: string | null; location: string | null;
@@ -27,7 +27,7 @@ export async function getApplication(id: string): Promise<(Application & { histo
 
 /** Active applications whose follow-up date is overdue or within `days`. */
 export async function dueFollowUps(days = 3): Promise<Application[]> {
-  const until = new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+  const until = riyadhDate(days);
   const { data } = await (await createClient())
     .from("job_applications")
     .select(COLS)

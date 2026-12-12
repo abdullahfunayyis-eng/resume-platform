@@ -32,6 +32,12 @@ export const applicationSchema = z.object({
 export type ApplicationInput = z.infer<typeof applicationSchema>;
 
 /** Days from today (Riyadh) to a yyyy-mm-dd date; negative = overdue. */
+/** Today's date in Riyadh as YYYY-MM-DD, shifted by `offsetDays`. */
+export function riyadhDate(offsetDays = 0, now = new Date()): string {
+  const day = new Date(now.getTime() + offsetDays * 86_400_000);
+  return day.toLocaleDateString("en-CA", { timeZone: "Asia/Riyadh" });
+}
+
 export function daysUntil(date: string, today = new Date()): number {
   const t = new Date(today.toLocaleString("en-US", { timeZone: "Asia/Riyadh" }));
   const base = Date.UTC(t.getFullYear(), t.getMonth(), t.getDate());

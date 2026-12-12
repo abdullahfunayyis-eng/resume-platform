@@ -6,10 +6,11 @@ import { ApplicationForm } from "@/components/applications/application-form";
 import { StatusSelect } from "@/components/applications/status-select";
 import { DueLabel } from "@/components/applications/due-label";
 import { harnessSaveApplication, harnessSetStatus } from "./actions";
+import { riyadhDate } from "@/lib/applications/schema";
 
 /** yyyy-mm-dd, `d` days from now (test fixture). */
 function iso(d: number) {
-  return new Date(Date.now() + d * 86_400_000).toISOString().slice(0, 10);
+  return riyadhDate(d);
 }
 
 /** Local browser-test harness for the application tracker UI. Disabled unless E2E_HARNESS=1. */

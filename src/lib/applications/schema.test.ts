@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applicationSchema, daysUntil } from "./schema";
+import { applicationSchema, daysUntil, riyadhDate } from "./schema";
 
 const base = { company: "وزارة الصحة", job_title: "مندوب مشتريات", job_url: "", location: "", status: "applied", applied_on: "", follow_up_on: "", next_step: "", notes: "", resume_id: "", cover_letter_id: "", analysis_id: "", job_description_id: "" };
 
@@ -33,5 +33,16 @@ describe("follow-up dates (Riyadh time)", () => {
     expect(daysUntil("2026-12-11", now)).toBe(0);
     expect(daysUntil("2026-12-14", now)).toBe(3);
     expect(daysUntil("2026-12-09", now)).toBe(-2);
+  });
+});
+
+describe("riyadhDate", () => {
+  it("uses the Riyadh calendar day, not UTC", () => {
+    // 21:30 UTC on 12 Dec = 00:30 on 13 Dec in Riyadh
+    const late = new Date("2026-12-12T21:30:00Z");
+    expect(riyadhDate(0, late)).toBe("2026-12-13");
+    expect(riyadhDate(-1, late)).toBe("2026-12-12");
+    expect(riyadhDate(3, late)).toBe("2026-12-16");
+    expect(daysUntil(riyadhDate(3, late), late)).toBe(3);
   });
 });

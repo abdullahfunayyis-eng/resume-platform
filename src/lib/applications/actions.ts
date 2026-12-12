@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { defaultLocale, isLocale, type Locale } from "@/i18n/config";
 import { getCurrentUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
-import { applicationSchema, STATUSES, type ApplicationStatus } from "./schema";
+import { applicationSchema, riyadhDate, STATUSES, type ApplicationStatus } from "./schema";
 
 export type ApplicationFormState = { status: "idle" | "error"; fieldErrors?: Record<string, string>; formError?: "save"; values?: Record<string, string>; attempt?: number };
 
@@ -30,7 +30,7 @@ export async function saveApplication(_prev: ApplicationFormState, formData: For
     return { status: "error", fieldErrors, values: raw, attempt: Date.now() };
   }
   const values = { ...parsed.data };
-  if (values.status !== "saved" && !values.applied_on) values.applied_on = new Date().toISOString().slice(0, 10);
+  if (values.status !== "saved" && !values.applied_on) values.applied_on = riyadhDate();
 
   const supabase = await createClient();
   const id = uuid(formData.get("id"));
@@ -51,7 +51,7 @@ export async function setApplicationStatus(id: string, status: string): Promise<
   const patch: { status: ApplicationStatus; applied_on?: string } = { status: status as ApplicationStatus };
   const { data: cur } = await supabase.from("job_applications").select("applied_on").eq("id", id).maybeSingle();
   if (!cur) return { ok: false };
-  if (status !== "saved" && !cur.applied_on) patch.applied_on = new Date().toISOString().slice(0, 10);
+  if (status !== "saved" && !cur.applied_on) patch.applied_on = riyadhDate();
   const { error } = await supabase.from("job_applications").update(patch).eq("id", id);
   revalidatePath("/[lang]/applications", "page");
   revalidatePath("/[lang]/dashboard", "page");

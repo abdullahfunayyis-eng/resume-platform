@@ -11,6 +11,7 @@ import { saveApplication } from "@/lib/applications/actions";
 import { AppHeader } from "@/components/layout/app-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { ApplicationForm, type ApplicationDefaults } from "@/components/applications/application-form";
+import { riyadhDate } from "@/lib/applications/schema";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/applications/new">): Promise<Metadata> {
   const { lang } = await params;
@@ -27,7 +28,7 @@ export default async function NewApplicationPage({ params, searchParams }: PageP
   const [resumes, letters] = await Promise.all([listResumes(), listLetters()]);
 
   // Prefill from an ATS report (?analysis=) — the job ad's title/company and the resume analysed.
-  const initial: ApplicationDefaults = { status: "applied", applied_on: new Date().toISOString().slice(0, 10) };
+  const initial: ApplicationDefaults = { status: "applied", applied_on: riyadhDate() };
   const analysisId = uuid(sp.analysis);
   if (analysisId) {
     const supabase = await createClient();
