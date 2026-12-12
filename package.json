@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test:db": "bash scripts/test-db.sh",
     "test:e2e": "bash scripts/test-e2e.sh",
     "test:all": "npm run lint && npm run typecheck && npm test && npm run test:db && npm run test:e2e",
