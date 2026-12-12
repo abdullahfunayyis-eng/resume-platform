@@ -6,18 +6,22 @@ import { createClient } from "@/lib/supabase/server";
 
 /**
  * Landing point for links in Supabase emails (sign-up confirmation, password reset).
- * Supports both the PKCE `code` flow and the `token_hash` flow.
+ * Supports both the PKCE `code` flow and the `token_hash` flow. The templates in
+ * supabase/templates use token_hash, which (unlike `code`) also works when the link
+ * is opened in another browser or device, e.g. the Gmail app.
  */
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
+  // Email templates pass ?lang= from the user's saved locale, so links work on any device.
+  const linkLocale = searchParams.get("lang");
   const cookieLocale = request.cookies.get("locale")?.value;
-  const lang = isLocale(cookieLocale) ? cookieLocale : defaultLocale;
-  const next = safeNextPath(searchParams.get("next"), `/${lang}/dashboard`);
-
-  const supabase = await createClient();
+  const lang = isLocale(linkLocale) ? linkLocale : isLocale(cookieLocale) ? cookieLocale : defaultLocale;
   const code = searchParams.get("code");
   const tokenHash = searchParams.get("token_hash");
   const type = searchParams.get("type") as EmailOtpType | null;
+  const next = safeNextPath(searchParams.get("next"), defaultDestination(lang, type));
+
+  const supabase = await createClient();
 
   let ok = false;
   if (code) {
@@ -30,4 +34,10 @@ export async function GET(request: NextRequest) {
   const res = NextResponse.redirect(new URL(target, origin));
   res.headers.set("Cache-Control", "private, no-store");
   return res;
+}
+
+function defaultDestination(lang: string, type: EmailOtpType | null): string {
+  if (type === "recovery") return `/${lang}/reset-password`;
+  if (type === "email_change") return `/${lang}/settings`;
+  return `/${lang}/dashboard`;
 }
