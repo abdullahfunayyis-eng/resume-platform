@@ -78,7 +78,7 @@ export default async function AtsCheckPage({ params }: PageProps<"/[lang]/ats-ch
             {c.faq.map((f) => (
               <details key={f.q} className="group p-4">
                 <summary className="cursor-pointer list-none font-semibold text-navy-900 marker:hidden">
-                  <span aria-hidden className="me-2 inline-block text-brand-600 transition group-open:rotate-90 rtl:group-open:-rotate-90">{lang === "ar" ? "‹" : "›"}</span>
+                  <span aria-hidden className={`me-2 inline-block text-brand-600 transition ${lang === "ar" ? "group-open:-rotate-90" : "group-open:rotate-90"}`}>{lang === "ar" ? "‹" : "›"}</span>
                   {f.q}
                 </summary>
                 <p className="mt-2 text-sm leading-relaxed text-muted">{f.a}</p>
