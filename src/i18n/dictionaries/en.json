@@ -124,7 +124,7 @@
     "title": "Dashboard",
     "welcome": "Hello, {name}",
     "welcomeNoName": "Welcome",
-    "intro": "Start a new resume or continue editing a saved one. ATS analysis and cover letter tools are coming in the next phases.",
+    "intro": "Start a new resume or continue a saved one, then check it against a job ad, write a cover letter and track your applications.",
     "passwordUpdated": "Your password was updated.",
     "signOut": "Log out",
     "signedInAs": "Signed in as",
