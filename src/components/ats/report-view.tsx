@@ -80,7 +80,7 @@ export function ReportView({ lang, dict, r, publicMode = false }: { lang: Locale
               {(r.job_title || r.company) && (
                 <div className="flex gap-2"><dt className="text-muted">{t.report.job}:</dt><dd dir="auto">{[r.job_title, r.company].filter(Boolean).join(" — ")}</dd></div>
               )}
-              <div className="flex gap-2"><dt className="text-muted">{t.report.source}:</dt><dd dir="auto">{r.file_name ?? t.sourceBuilder}</dd></div>
+              <div className="flex gap-2"><dt className="text-muted">{t.report.source}:</dt><dd dir="auto">{r.file_name ?? (publicMode ? dict.atsCheck.pasted : t.sourceBuilder)}</dd></div>
               <div className="flex gap-2"><dt className="text-muted">{t.report.date}:</dt><dd>{formatDateTime(r.created_at, lang)}</dd></div>
             </dl>
           </div>

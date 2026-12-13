@@ -39,6 +39,7 @@ await page.getByRole("button", { name: "افحص سيرتي الآن" }).click()
 await page.getByRole("heading", { name: "تقرير التوافق" }).waitFor({ timeout: 20000 });
 const report = await page.locator("main").innerText();
 log(/الكلمات المفتاحية/.test(report) && /من 100|\/ 100/.test(report), "report shows score and keywords");
+log(report.includes("نص ملصوق") && !report.includes("سيرة محفوظة في المنصة"), "pasted source labelled correctly");
 log(report.includes("احفظ تقاريرك") && (await page.getByRole("link", { name: "إنشاء حساب" }).count()) >= 1, "sign-up invitation shown");
 log(!report.includes("كيّف سيرتك") && (await page.locator('a[href*="/tailor"]').count()) === 0, "no account-only links in the public report");
 log(await page.evaluate(() => document.activeElement?.id === "report"), "focus moves to the report");
