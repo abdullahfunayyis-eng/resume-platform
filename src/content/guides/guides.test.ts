@@ -28,7 +28,7 @@ describe("guides", () => {
     for (const g of GUIDES) expect([g.intro, ...g.sections.flatMap((s) => [s.heading, ...s.blocks.flatMap(blockText)])].join(" ").split(/\s+/).length, g.slug).toBeGreaterThanOrEqual(450);
   });
 
-  it("drafts start unreviewed", () => {
-    expect(GUIDES.every((g) => g.reviewed === false)).toBe(true);
+  it("all guides are approved by the site owner", () => {
+    expect(GUIDES.every((g) => g.reviewed === true)).toBe(true);
   });
 });
