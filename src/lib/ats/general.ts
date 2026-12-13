@@ -30,7 +30,8 @@ export function quantifiedLines(raw: string): string[] {
         .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, " ")
         .replace(/\+?\d[\d\s-]{7,}\d/g, " ") // phones
         .replace(/\b(0?[1-9]|1[0-2])\s*[/.-]\s*(19|20)\d{2}\b/g, " ") // 01/2019
-        .replace(/\b(19|20)\d{2}\b/g, " "); // years
+        .replace(/\b(19|20)\d{2}\b/g, " ") // years
+        .replace(/\d+\s*(سنه|سنة|سنوات|سنين|عام|أعوام|اعوام|years?|yrs)/gi, " "); // length of experience isn't a result
       return /\d/.test(stripped) || /[%٪]/.test(stripped);
     });
 }

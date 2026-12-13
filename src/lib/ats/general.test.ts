@@ -47,6 +47,7 @@ describe("general resume check", () => {
   it("counts result lines, not dates, years or phone numbers", () => {
     expect(quantifiedLines("01/2019 – حتى الآن\n+966 55 000 0000\nبكالوريوس المحاسبة | 2018\nخفّضت مدة الإقفال من 10 أيام إلى 6 أيام")).toHaveLength(1);
     expect(quantifiedLines("رفعت رضا العملاء إلى ٩٥٪ خلال الربع الأول")).toHaveLength(1);
+    expect(quantifiedLines("محاسب بخبرة 6 سنوات في إعداد القوائم المالية")).toHaveLength(0);
   });
 
   it("reads the skills list", () => {
