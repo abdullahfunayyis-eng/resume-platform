@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageAlternates } from "@/lib/seo";
 import Link from "next/link";
 import { resolveLang } from "@/i18n/page-helpers";
 import { getDictionary } from "@/i18n/get-dictionary";
@@ -12,7 +13,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/register">
   const { lang } = await params;
   if (!isLocale(lang)) return {};
   const t = (await getDictionary(lang)).auth.register;
-  return { title: t.title, description: t.subtitle };
+  return { title: t.title, description: t.subtitle, alternates: pageAlternates(lang, "/register") };
 }
 
 export default async function RegisterPage({ params }: PageProps<"/[lang]/register">) {

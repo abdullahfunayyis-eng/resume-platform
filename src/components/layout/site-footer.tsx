@@ -9,6 +9,9 @@ export function SiteFooter({ lang, dict }: { lang: Locale; dict: Dictionary }) {
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
         <p className="max-w-md">{dict.footer.tagline}</p>
         <nav className="flex flex-wrap gap-4">
+          <Link href={`/${lang}/ats-check`} className="hover:text-navy-900">{dict.footer.freeCheck}</Link>
+          <Link href={`/${lang}/guides`} className="hover:text-navy-900">{dict.footer.guides}</Link>
+          <Link href={`/${lang}/templates`} className="hover:text-navy-900">{dict.nav.templates}</Link>
           <Link href={`/${lang}/privacy`} className="hover:text-navy-900">{dict.footer.privacy}</Link>
           <Link href={`/${lang}/terms`} className="hover:text-navy-900">{dict.footer.terms}</Link>
           <Link href={`/${lang}/contact`} className="hover:text-navy-900">{dict.footer.contact}</Link>

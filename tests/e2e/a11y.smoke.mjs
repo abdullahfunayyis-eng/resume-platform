@@ -6,7 +6,7 @@ import { createRequire } from "node:module";
 const base = process.env.BASE_URL || "http://localhost:3000";
 const axeSource = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 const pages = (process.env.PATHS ||
-  "/ar,/en,/ar/login,/en/login,/ar/register,/ar/forgot-password,/ar/templates,/ar/contact,/ar/privacy,/en/terms,/ar/dev/editor-harness,/en/dev/editor-harness,/ar/dev/ats-harness,/ar/dev/import-harness,/ar/dev/interview-harness,/ar/dev/applications-harness"
+  "/ar,/en,/ar/ats-check,/en/ats-check,/ar/guides,/en/guides,/ar/guides/ats-resume,/ar/guides/resume-keywords,/ar/login,/en/login,/ar/register,/ar/forgot-password,/ar/templates,/ar/contact,/ar/privacy,/en/terms,/ar/dev/editor-harness,/en/dev/editor-harness,/ar/dev/ats-harness,/ar/dev/import-harness,/ar/dev/interview-harness,/ar/dev/applications-harness"
 ).split(",");
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 let failed = 0;
@@ -47,6 +47,7 @@ for (const width of [360, 1280]) {
 // States reached after interaction
 const page = await browser.newPage({ viewport: { width: 360, height: 800 } });
 const scan = async (name) => {
+  await page.waitForFunction(() => document.title.length > 0, null, { timeout: 5000 }).catch(() => {});
   await page.addScriptTag({ content: axeSource });
   const r = await page.evaluate(async () => (await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] } })).violations.map((v) => ({ id: v.id, impact: v.impact, n: v.nodes.length, target: v.nodes[0]?.target?.join(" ") })));
   const serious = r.filter((v) => v.impact === "serious" || v.impact === "critical");

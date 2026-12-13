@@ -5,7 +5,11 @@
 export type LegalSection = { id: string; title: string; paragraphs?: string[]; bullets?: string[] };
 export type LegalDoc = { title: string; description: string; updated: string; sections: LegalSection[] };
 
-const UPDATED = "2026-12-10";
+import { adsConfig } from "@/lib/ads";
+
+const UPDATED = "2026-12-13";
+/** The cookie/ads wording follows the real configuration, so the policy never claims "no ads" while ads run. */
+const ADS_ON = adsConfig() !== null;
 
 export const privacy: Record<"ar" | "en", LegalDoc> = {
   ar: {
@@ -29,6 +33,7 @@ export const privacy: Record<"ar" | "en", LegalDoc> = {
           "محتوى السير الذاتية الذي تدخله: بيانات التواصل والخبرات والتعليم والمهارات وغيرها.",
           "نصوص إعلانات الوظائف التي تضيفها للتحليل، ونتائج التحليل.",
           "خطابات التقديم التي تنشئها، وطلبات التوظيف التي تسجلها للمتابعة (الجهة، والمسمى، والحالة، والتواريخ، وملاحظاتك).",
+          "الفحص المجاني دون تسجيل: تُحلَّل السيرة وإعلان الوظيفة لحظة الطلب ثم يُهملان، فلا يُحفظان في قاعدة البيانات ولا يُسجَّل محتواهما.",
           "ملفات السير التي ترفعها للتحليل أو الاستيراد تُقرأ في الذاكرة لحظة الطلب ولا تُحفظ. وإجاباتك في التدريب على المقابلات تبقى على جهازك فقط ولا تُرسل إلينا.",
           "رسائل نموذج «تواصل معنا»: الاسم والبريد ونص الرسالة.",
           "بيانات تقنية محدودة لتشغيل الخدمة وحمايتها، مثل سجلات الأخطاء وعدد الطلبات. لا نسجّل محتوى سيرتك الذاتية في سجلات الأخطاء.",
@@ -68,7 +73,11 @@ export const privacy: Record<"ar" | "en", LegalDoc> = {
         id: "cookies",
         title: "ملفات تعريف الارتباط (Cookies)",
         paragraphs: [
-          "نستخدم ملفات ضرورية فقط: ملف لإبقائك مسجّلاً الدخول، وملف لتذكّر لغتك المفضلة. لا نستخدم ملفات إعلانية أو ملفات تتبع من أطراف خارجية.",
+          "نستخدم ملفات ضرورية: ملف لإبقائك مسجّلاً الدخول، وملف لتذكّر لغتك المفضلة.",
+          ADS_ON
+            ? "تعرض بعض الصفحات العامة (الرئيسية، والقوالب، والفحص المجاني، والأدلة) إعلانات من Google AdSense. قد تستخدم Google وشركاؤها ملفات تعريف الارتباط لعرض الإعلانات وقياسها، ولتخصيصها بناءً على زياراتك السابقة لهذا الموقع ومواقع أخرى. يمكنك إيقاف الإعلانات المخصصة من إعدادات الإعلانات في Google (adssettings.google.com)، ومعرفة المزيد في صفحة Google عن استخدام البيانات (policies.google.com/technologies/partner-sites). ويُطلب من الزوار في أوروبا والمملكة المتحدة وسويسرا الموافقة قبل أي تخصيص."
+            : "لا نستخدم حالياً ملفات إعلانية أو ملفات تتبع من أطراف خارجية.",
+          "لا تظهر أي إعلانات ولا تعمل أي سكربتات إعلانية داخل حسابك (المحرر، والتقارير، والخطابات، والطلبات)، ولا يُشارك محتوى سيرتك مع أي جهة إعلانية.",
         ],
       },
       {
@@ -136,6 +145,7 @@ export const privacy: Record<"ar" | "en", LegalDoc> = {
           "The resume content you enter: contact details, experience, education, skills and so on.",
           "Job postings you add for analysis, and the analysis results.",
           "Cover letters you create, and job applications you track (company, title, status, dates and your notes).",
+          "Free check without an account: your resume and the job ad are analyzed at the time of the request and then discarded; they aren't saved to the database and their content isn't logged.",
           "Resume files you upload for analysis or import are read in memory at the time of the request and never stored. Your interview practice answers stay on your device and are never sent to us.",
           "Contact form messages: your name, email and message.",
           "Limited technical data needed to run and protect the service, such as error logs and request counts. We never write your resume content to error logs.",
@@ -175,7 +185,11 @@ export const privacy: Record<"ar" | "en", LegalDoc> = {
         id: "cookies",
         title: "Cookies",
         paragraphs: [
-          "We only use essential cookies: one to keep you signed in and one to remember your language. We don't use advertising or third-party tracking cookies.",
+          "We use essential cookies: one to keep you signed in and one to remember your language.",
+          ADS_ON
+            ? "Some public pages (home, templates, the free check and the guides) show ads from Google AdSense. Google and its partners may use cookies to serve and measure ads and to personalize them based on your previous visits to this and other sites. You can turn off personalized ads in Google's Ad Settings (adssettings.google.com) and learn more at policies.google.com/technologies/partner-sites. Visitors in the EEA, the UK and Switzerland are asked for consent before any personalization."
+            : "We don't currently use advertising or third-party tracking cookies.",
+          "No ads appear and no ad scripts run inside your account (editor, reports, letters, applications), and your resume content is never shared with any advertiser.",
         ],
       },
       {

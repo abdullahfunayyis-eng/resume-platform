@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { AD_CSP, AD_PATHS, adsConfig } from "./src/lib/ads";
 
 const isDev = process.env.NODE_ENV !== "production";
 const supabaseOrigin = (() => {
@@ -14,20 +15,23 @@ const supabaseOrigin = (() => {
  * needed by Next.js hydration (no per-request nonce, so pages stay cacheable);
  * no third-party scripts, frames, objects or form targets are allowed.
  */
-const csp = [
-  "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
-  "font-src 'self' data:",
-  `connect-src 'self'${supabaseOrigin ? ` ${supabaseOrigin} ${supabaseOrigin.replace("https://", "wss://")}` : ""}`,
-  "frame-ancestors 'none'",
-  "frame-src 'none'",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  ...(isDev ? [] : ["upgrade-insecure-requests"]),
-].join("; ");
+function buildCsp(withAds: boolean) {
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}${withAds ? ` ${AD_CSP.script}` : ""}`,
+    "style-src 'self' 'unsafe-inline'",
+    `img-src 'self' data: blob:${withAds ? ` ${AD_CSP.img}` : ""}`,
+    "font-src 'self' data:",
+    `connect-src 'self'${supabaseOrigin ? ` ${supabaseOrigin} ${supabaseOrigin.replace("https://", "wss://")}` : ""}${withAds ? ` ${AD_CSP.connect}` : ""}`,
+    "frame-ancestors 'none'",
+    withAds ? `frame-src ${AD_CSP.frame}` : "frame-src 'none'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    ...(isDev ? [] : ["upgrade-insecure-requests"]),
+  ].join("; ");
+}
+const csp = buildCsp(false);
 
 const securityHeaders = [
   { key: "Content-Security-Policy", value: csp },
@@ -63,7 +67,13 @@ const nextConfig: NextConfig = {
     },
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    const rules = [{ source: "/:path*", headers: securityHeaders }];
+    // Ads (when configured) may load on public content pages only; a later rule overrides the CSP there.
+    if (adsConfig()) {
+      const adCsp = [{ key: "Content-Security-Policy", value: buildCsp(true) }];
+      for (const p of AD_PATHS) rules.push({ source: `/:lang(ar|en)${p}`, headers: adCsp });
+    }
+    return rules;
   },
 };
 

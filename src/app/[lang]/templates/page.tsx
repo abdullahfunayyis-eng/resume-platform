@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageAlternates } from "@/lib/seo";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { resolveLang } from "@/i18n/page-helpers";
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/templates"
   const { lang } = await params;
   if (!isLocale(lang)) return {};
   const t = (await getDictionary(lang)).templates;
-  return { title: t.title, description: t.subtitle, alternates: { canonical: `/${lang}/templates` } };
+  return { title: t.title, description: t.subtitle, alternates: pageAlternates(lang, "/templates") };
 }
 
 export default async function TemplatesPage({ params }: PageProps<"/[lang]/templates">) {

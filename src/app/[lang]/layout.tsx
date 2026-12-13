@@ -31,17 +31,15 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
     metadataBase: new URL(getSiteUrl()),
     title: { default: dict.meta.title, template: `%s | ${dict.meta.siteName}` },
     description: dict.meta.description,
-    alternates: {
-      canonical: `/${lang}`,
-      languages: { ar: "/ar", en: "/en", "x-default": "/ar" },
-    },
     openGraph: {
       type: "website",
       siteName: dict.meta.siteName,
       title: dict.meta.title,
       description: dict.meta.description,
       locale: lang === "ar" ? "ar_SA" : "en_US",
+      images: [{ url: `/og-${lang}.png`, width: 1200, height: 630, alt: dict.meta.title }],
     },
+    twitter: { card: "summary_large_image", title: dict.meta.title, description: dict.meta.description, images: [`/og-${lang}.png`] },
   };
 }
 

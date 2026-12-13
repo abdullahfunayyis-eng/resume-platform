@@ -12,7 +12,9 @@
     "register": "Sign up",
     "dashboard": "Dashboard",
     "switchLanguage": "العربية",
-    "menu": "Menu"
+    "menu": "Menu",
+    "freeCheck": "Free ATS check",
+    "guides": "Guides"
   },
   "home": {
     "badge": "100% free · No subscriptions",
@@ -55,7 +57,9 @@
     "privacy": "Privacy policy",
     "terms": "Terms & conditions",
     "contact": "Contact us",
-    "tagline": "A free platform for building and checking resumes for job seekers in Saudi Arabia and the GCC."
+    "tagline": "A free platform for building and checking resumes for job seekers in Saudi Arabia and the GCC.",
+    "freeCheck": "Free resume check",
+    "guides": "Resume guides"
   },
   "auth": {
     "fullName": "Full name",
@@ -990,5 +994,70 @@
     },
     "deletedNotice": "Your account and all its data were permanently deleted. Thank you for using the platform.",
     "signedOutAll": "You were signed out of all devices. Please sign in again."
+  },
+  "atsCheck": {
+    "metaTitle": "Free ATS resume check, no sign-up",
+    "metaDescription": "Upload your resume and paste a job ad to see an estimated match score, the missing keywords and what to improve. Free, no sign-up, and we don't store your resume.",
+    "h1": "Free ATS resume check",
+    "intro": "Upload your resume (PDF or Word) or paste its text, then paste the job ad. In seconds you'll get an estimated match score, the keywords you have and miss, and practical notes to improve your resume before applying.",
+    "badge": "Free · No sign-up · We don't store your resume",
+    "sourcePaste": "Paste resume text",
+    "resumeText": "Resume text",
+    "resumeTextHint": "Copy your whole resume and paste it here (at least 200 characters).",
+    "privacyNote": "Your file or text is analyzed on the spot and then discarded: we don't store or log your resume or the job ad, and we don't send them anywhere.",
+    "submit": "Check my resume",
+    "again": "Check another resume",
+    "saveTitle": "Save your reports and improve step by step",
+    "saveBody": "With a free account: save reports, build an ATS-friendly resume, tailor it for each job and write cover letters.",
+    "errors": {
+      "resume_short": "Paste your full resume (at least 200 characters).",
+      "resume_long": "The text is too long (30,000 characters max).",
+      "unknown": "Something went wrong. Please try again."
+    },
+    "howTitle": "How does it work?",
+    "how": [
+      "It extracts the text from your resume the way hiring systems read it.",
+      "It pulls the skills, keywords, years of experience and qualification from the job ad.",
+      "It compares the two on seven criteria and explains every score."
+    ],
+    "faqTitle": "FAQ",
+    "faq": [
+      {
+        "q": "What is an ATS?",
+        "a": "An Applicant Tracking System is software employers use to receive, rank and search resumes by keyword before a recruiter sees them."
+      },
+      {
+        "q": "Is this the same score employers' systems give?",
+        "a": "No. The score is an estimate from our own engine, and every employer's system is configured differently. Its value is in showing the clear gaps between your resume and the ad so you can fix them."
+      },
+      {
+        "q": "Do you store my resume?",
+        "a": "No. In the free check your resume is analyzed on the spot and isn't saved or logged. If you want to keep reports, create a free account."
+      },
+      {
+        "q": "Does it support Arabic resumes?",
+        "a": "Yes, Arabic and English. Some Arabic PDFs extract their letters incorrectly, so upload a Word file when you can."
+      },
+      {
+        "q": "How often can I check?",
+        "a": "Up to 10 checks an hour for free, with no monthly cap."
+      }
+    ]
+  },
+  "guides": {
+    "metaTitle": "Resume and job search guides for Saudi Arabia and the Gulf",
+    "metaDescription": "Practical guides to ATS-friendly resumes, achievements, cover letters and interviews for job seekers in Saudi Arabia and the Gulf.",
+    "title": "Resume and job search guides",
+    "subtitle": "Practical guides from our team, based on how hiring systems work and what recruiters look for.",
+    "readTime": "{n} min read",
+    "updated": "Updated",
+    "toc": "Contents",
+    "related": "Related guides",
+    "ctaTitle": "Apply this to your resume now",
+    "ctaBody": "Check your resume for free against a real job ad, or build a new one with an ATS-friendly template.",
+    "ctaCheck": "Free resume check",
+    "ctaBuild": "Build your resume",
+    "draft": "Draft awaiting review: this page isn't indexed by search engines yet.",
+    "home": "Home"
   }
 }

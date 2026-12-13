@@ -1,10 +1,18 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { pageAlternates } from "@/lib/seo";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { getSiteUrl } from "@/lib/env";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { ButtonLink } from "@/components/ui/button-link";
+
+export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
+  const { lang } = await params;
+  if (!isLocale(lang)) return {};
+  return { alternates: pageAlternates(lang, "") };
+}
 
 export default async function HomePage({ params, searchParams }: PageProps<"/[lang]">) {
   const { lang } = await params;
@@ -50,7 +58,7 @@ export default async function HomePage({ params, searchParams }: PageProps<"/[la
               <ButtonLink href={`/${lang}/register`} className="w-full sm:w-auto">
                 {t.ctaPrimary}
               </ButtonLink>
-              <ButtonLink href={`/${lang}/ats`} variant="secondary" className="w-full sm:w-auto">
+              <ButtonLink href={`/${lang}/ats-check`} variant="secondary" className="w-full sm:w-auto">
                 {t.ctaSecondary}
               </ButtonLink>
             </div>

@@ -9,7 +9,10 @@ import { buttonClasses } from "@/components/ui/button-link";
 import { ScoreGauge, scoreTone } from "@/components/ats/score";
 
 /** The ATS report (score, breakdown, keywords, notes). Pure presentation. */
-export function ReportView({ lang, dict, r }: { lang: Locale; dict: Dictionary; r: AnalysisReport }) {
+/** The dictionary parts the report needs (kept small so the public checker can ship it to the browser). */
+export type ReportDict = Pick<Dictionary, "ats" | "tailor" | "applications" | "interview" | "atsCheck" | "nav">;
+
+export function ReportView({ lang, dict, r, publicMode = false }: { lang: Locale; dict: ReportDict; r: AnalysisReport; publicMode?: boolean }) {
   const t = dict.ats;
   const sep = lang === "ar" ? "، " : ", ";
   const level = (n: unknown) => t.levels[String(n) as keyof typeof t.levels] ?? t.levels["0"];
@@ -40,16 +43,33 @@ export function ReportView({ lang, dict, r }: { lang: Locale; dict: Dictionary; 
   const missing = r.keywords.filter((k) => !k.found);
 
   return (
-    <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">
+    <Wrapper publicMode={publicMode}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-bold text-navy-900 sm:text-3xl">{t.report.title}</h1>
+          {publicMode ? (
+            <h2 id="report" tabIndex={-1} className="text-2xl font-bold text-navy-900 outline-none sm:text-3xl">{t.report.title}</h2>
+          ) : (
+            <h1 className="text-2xl font-bold text-navy-900 sm:text-3xl">{t.report.title}</h1>
+          )}
           <div className="flex flex-wrap gap-2">
             {r.resume_id && (
               <Link href={`/${lang}/resumes/${r.resume_id}/edit`} className={buttonClasses("secondary")}>{t.report.editResume}</Link>
             )}
-            <Link href={`/${lang}/ats`} className={buttonClasses("primary")}>{t.report.newAnalysis}</Link>
+            {publicMode ? (
+              <a href={`/${lang}/ats-check`} className={buttonClasses("secondary")}>{dict.atsCheck.again}</a>
+            ) : (
+              <Link href={`/${lang}/ats`} className={buttonClasses("primary")}>{t.report.newAnalysis}</Link>
+            )}
           </div>
         </div>
+        {publicMode && (
+          <section className="mt-4 flex flex-col gap-3 rounded-2xl bg-navy-900 p-5 text-white sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="font-semibold">{dict.atsCheck.saveTitle}</p>
+              <p className="mt-1 text-sm text-white/80">{dict.atsCheck.saveBody}</p>
+            </div>
+            <Link href={`/${lang}/register`} className={`${buttonClasses("primary")} shrink-0`}>{dict.nav.register}</Link>
+          </section>
+        )}
 
         <section className="mt-6 grid items-center gap-6 rounded-2xl border border-line bg-white p-6 shadow-sm sm:grid-cols-[auto_1fr]">
           <ScoreGauge score={r.score} label={t.report.score} sub={t.report.of100} />
@@ -142,7 +162,16 @@ export function ReportView({ lang, dict, r }: { lang: Locale; dict: Dictionary; 
           </section>
         )}
         <p className="mt-6 text-xs text-muted">{t.report.engine}: <span dir="ltr">{r.engine_version}</span></p>
-    </main>
+    </Wrapper>
+  );
+}
+
+/** Own page: a <main>. Inside the public checker page (which already has one): a plain section. */
+function Wrapper({ publicMode, children }: { publicMode: boolean; children: React.ReactNode }) {
+  return publicMode ? (
+    <section aria-labelledby="report" className="mx-auto w-full max-w-5xl py-8">{children}</section>
+  ) : (
+    <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">{children}</main>
   );
 }
 
