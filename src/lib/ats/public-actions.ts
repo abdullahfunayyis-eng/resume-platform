@@ -4,7 +4,7 @@ import { allow, clientIp } from "@/lib/rate-limit";
 import type { AnalysisReport } from "./queries";
 import { analyzeResume } from "./engine";
 import { analyzeResumeGeneral } from "./general";
-import { extractResumeText, type ExtractError } from "./extract";
+import { extractResumeText, prepareForAnalysis, type ExtractError } from "./extract";
 import { normalizeResumeInput } from "./public-input";
 
 export type PublicCheckState = {
@@ -51,7 +51,7 @@ export async function runPublicAtsCheck(_prev: PublicCheckState, formData: FormD
     const file = formData.get("file");
     const extracted = await extractResumeText(file instanceof File ? file : null);
     if (!extracted.ok) return fail(extracted.error);
-    text = extracted.text;
+    text = prepareForAnalysis(extracted.text, extracted.fileType);
     fileType = extracted.fileType;
     fileName = (file as File).name.replace(/[\\/\r\n]/g, "_").slice(-120);
   }

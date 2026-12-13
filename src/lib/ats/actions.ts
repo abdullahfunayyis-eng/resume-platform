@@ -6,7 +6,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { getResumeDoc } from "@/lib/resume/queries";
 import { analyzeResume } from "./engine";
-import { extractResumeText, type ExtractError } from "./extract";
+import { extractResumeText, prepareForAnalysis, type ExtractError } from "./extract";
 import { resumeDocToInput } from "./from-doc";
 import type { ResumeInput } from "./types";
 
@@ -56,7 +56,7 @@ export async function runAtsAnalysis(_prev: AtsFormState, formData: FormData): P
     const file = formData.get("file");
     const extracted = await extractResumeText(file instanceof File ? file : null);
     if (!extracted.ok) return fail(extracted.error);
-    input = { text: extracted.text, source: "upload", fileType: extracted.fileType };
+    input = { text: prepareForAnalysis(extracted.text, extracted.fileType), source: "upload", fileType: extracted.fileType };
     fileName = (file as File).name.replace(/[\\/\r\n]/g, "_").slice(-255);
   }
 

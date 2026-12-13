@@ -14,6 +14,7 @@ const SECTIONS = ["summary", "experience", "education", "skills"] as const;
 // note: \b doesn't work after Arabic letters in JS regexes, so headings end with (space|colon|end)
 const END = "(?=\\s|:|$)";
 const SKILLS_HEADING = new RegExp(`^(المهارات|مهارات|المهارات التقنيه|skills|technical skills|core skills|competencies)${END}`);
+const SKILL_LABEL = /^(المهارات|مهارات|skills)|(تقنيه|التقنيه|الشخصيه|شخصيه|المهنيه|مهنيه|technical|soft|tools|الادوات|البرامج)$/;
 const ANY_HEADING = new RegExp(
   `^(الملخص|الملخص المهني|نبذه|الخبرات|الخبره|الخبرات العمليه|التعليم|المؤهلات|المهارات|الشهادات|الدورات|الدورات والشهادات|اللغات|المشاريع|summary|profile|experience|work experience|education|skills|certifications|courses|languages|projects)${END}`,
 );
@@ -42,8 +43,11 @@ export function skillItems(norm: string): string[] {
   const i = lines.findIndex((l) => l.length <= 40 && SKILLS_HEADING.test(l));
   if (i < 0) return [];
   const items: string[] = [];
-  for (const l of lines.slice(i + 1)) {
-    if (l.length <= 40 && ANY_HEADING.test(l)) break;
+  for (let l of lines.slice(i + 1)) {
+    // «المهارات التقنية: Excel، SAP» is a category line inside the skills section, not a new section
+    const label = /^([^:：]{2,40})[:：]\s*(.+)$/.exec(l);
+    if (label && SKILL_LABEL.test(label[1].trim())) l = label[2];
+    else if (l.length <= 40 && ANY_HEADING.test(l) && !SKILL_LABEL.test(l)) break;
     for (const x of l.split(/[,،|•·;؛•]|\s-\s/)) {
       const v = x.replace(/^[-*–•\s]+/, "").trim();
       if (v.length >= 2 && v.length <= 60) items.push(v);

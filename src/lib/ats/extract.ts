@@ -1,4 +1,6 @@
 import "server-only";
+import { visualToLogical } from "@/lib/import/bidi";
+import { lacksLineBreaks, linesFromItems, type PdfItem } from "./pdf-lines";
 
 export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024; // 4 MB
 export type ExtractError = "no_file" | "too_large" | "bad_type" | "unreadable" | "empty";
@@ -32,11 +34,17 @@ export async function extractResumeText(file: File | null): Promise<Extracted> {
 
   try {
     if (type === "pdf") {
-      const { extractText, getDocumentProxy } = await import("unpdf");
+      const { extractText, extractTextItems, getDocumentProxy } = await import("unpdf");
       const pdf = await getDocumentProxy(bytes, { disableFontFace: true });
       if (pdf.numPages > 15) return { ok: false, error: "too_large" };
       const { text } = await extractText(pdf, { mergePages: false });
-      const joined = (Array.isArray(text) ? text : [text]).join("\n").replace(/[ \t]+/g, " ").trim();
+      let joined = (Array.isArray(text) ? text : [text]).join("\n").replace(/[ \t]+/g, " ").trim();
+      if (lacksLineBreaks(joined)) {
+        // the file has no end-of-line marks: rebuild lines from where the words sit on the page
+        const { items } = await extractTextItems(pdf);
+        const rebuilt = (items as PdfItem[][]).map((page) => linesFromItems(page)).join("\n").trim();
+        if (rebuilt.length >= joined.length * 0.8) joined = rebuilt;
+      }
       if (joined.length < 30) return { ok: false, error: "empty" }; // scanned image or empty
       return { ok: true, text: joined.slice(0, 60_000), fileType: "pdf", pages: pdf.numPages };
     }
@@ -48,4 +56,40 @@ export async function extractResumeText(file: File | null): Promise<Extracted> {
   } catch {
     return { ok: false, error: "unreadable" };
   }
+}
+
+/**
+ * Text ready for the ATS engine: presentation-form glyphs folded to normal letters,
+ * and Arabic PDF lines put into reading order. Some PDF producers (e.g. browsers)
+ * give Arabic lines in visual order (words reversed); others (Word, LibreOffice)
+ * give reading order. We decide per document by counting familiar word pairs in
+ * both directions, and reverse only when that reads clearly better.
+ * (Import does its own line-by-line repair.)
+ */
+export function prepareForAnalysis(text: string, fileType: "pdf" | "docx"): string {
+  const folded = text.normalize("NFKC");
+  if (fileType !== "pdf") return folded;
+  const arabic = (folded.match(/[\u0621-\u064A]/g) ?? []).length;
+  if (arabic < 20) return folded;
+  const lines = folded.split("\n");
+  const reversed = lines.map((l) => visualToLogical(l));
+  return orderScore(reversed) > orderScore(lines) ? reversed.join("\n") : folded;
+}
+
+/** Common Arabic word pairs in reading order, as they appear in resumes. */
+const ORDERED_PAIRS = [
+  "الملخص المهني", "الخبرات العمليه", "الخبره العمليه", "الخبرات المهنيه", "المهارات التقنيه", "المهارات الشخصيه",
+  "الدورات التدريبيه", "الشهادات المهنيه", "المملكه العربيه", "العربيه السعوديه", "حتي الان", "اللغه العربيه",
+  "اللغه الانجليزيه", "القوايم الماليه", "خدمه العملاء", "اداره المشاريع", "الموارد البشريه", "جامعه الملك",
+  "بكالوريوس في", "ماجستير في", "دبلوم في", "سنوات خبره", "بخبره في", "مسوول عن", "العمل ضمن", "ضمن فريق",
+];
+const LINE_START = /^(الملخص|الخبرات|الخبره|التعليم|المهارات|الشهادات|الدورات|اللغات|المشاريع|المؤهلات|الموهلات|بكالوريوس|ماجستير|اعداد|متابعه|اداره|تطوير|تنفيذ)(?=\s|$)/;
+
+function orderScore(lines: string[]): number {
+  const norm = lines.map((l) => l.normalize("NFKC").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي").trim());
+  const joined = norm.join("\n");
+  let score = 0;
+  for (const p of ORDERED_PAIRS) score += joined.split(p).length - 1;
+  for (const l of norm) if (LINE_START.test(l)) score += 1;
+  return score;
 }

@@ -50,6 +50,10 @@ describe("general resume check", () => {
     expect(quantifiedLines("محاسب بخبرة 6 سنوات في إعداد القوائم المالية")).toHaveLength(0);
   });
 
+  it("reads skills grouped by category", () => {
+    expect(skillItems(normalizeText("المهارات\nالمهارات التقنية: Excel، برمجة مواقع\nالمهارات الشخصية: العمل ضمن فريق\nالدورات والشهادات\nإدارة المشاريع"))).toEqual(["excel", "برمجه مواقع", "العمل ضمن فريق"]);
+  });
+
   it("reads the skills list", () => {
     expect(skillItems(normalizeText("المهارات\nSAP، Excel، Power BI\n- SQL\nاللغات\nالعربية"))).toEqual(["sap", "excel", "power bi", "sql"]);
   });
