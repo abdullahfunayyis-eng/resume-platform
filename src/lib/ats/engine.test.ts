@@ -162,3 +162,11 @@ describe("recommendation labels", () => {
     expect(items).not.toContain("محاسب");
   });
 });
+
+describe("guessJobTitle with Arabic headings", () => {
+  it("skips a leading Arabic section heading", () => {
+    expect(guessJobTitle("الوصف الوظيفي\nمندوب مشتريات\nالمهام")).toBe("مندوب مشتريات");
+    expect(guessJobTitle("المسؤوليات:\nمحاسب أول")).toBe("محاسب أول");
+  });
+});
+

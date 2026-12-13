@@ -27,11 +27,11 @@ log((await page.locator('meta[property="og:image"]').getAttribute("content"))?.i
 // 2) Validation, then a pasted resume produces a report
 await page.getByRole("radio", { name: "لصق نص السيرة" }).click();
 await page.getByLabel("نص السيرة الذاتية").fill("قصير");
-await page.getByLabel("نص إعلان الوظيفة").fill(job);
+await page.getByLabel(/نص إعلان الوظيفة/).fill(job);
 await page.getByRole("button", { name: "افحص سيرتي الآن" }).click();
 await page.getByText("الصق نص سيرتك كاملاً").waitFor({ timeout: 15000 });
 log(true, "short pasted resume is rejected with a clear message");
-log((await page.getByLabel("نص إعلان الوظيفة").inputValue()).length > 50, "job ad kept after the error");
+log((await page.getByLabel(/نص إعلان الوظيفة/).inputValue()).length > 50, "job ad kept after the error");
 
 await page.getByRole("radio", { name: "لصق نص السيرة" }).click();
 await page.getByLabel("نص السيرة الذاتية").fill(resume);
@@ -44,11 +44,31 @@ log(report.includes("احفظ تقاريرك") && (await page.getByRole("link", 
 log(!report.includes("كيّف سيرتك") && (await page.locator('a[href*="/tailor"]').count()) === 0, "no account-only links in the public report");
 log(await page.evaluate(() => document.activeElement?.id === "report"), "focus moves to the report");
 
+// 2b) No job ad → general review
+await page.goto(base + "/ar/ats-check");
+await page.getByRole("radio", { name: "لصق نص السيرة" }).click();
+await page.getByLabel("نص السيرة الذاتية").fill(resume);
+await page.getByRole("button", { name: "افحص سيرتي الآن" }).click();
+await page.getByRole("heading", { name: "تقييم السيرة العام" }).waitFor({ timeout: 20000 });
+const general = await page.locator("main").innerText();
+log(general.includes("الإنجازات القابلة للقياس") && general.includes("اكتمال أقسام السيرة"), "general review without a job ad");
+log(!general.includes("موجودة في سيرتك ("), "no keyword lists in the general review");
+log(general.includes("أعد الفحص مع لصق إعلان الوظيفة"), "suggests adding a job ad for a match score");
+
+// 2c) A few stray characters in the ad are still flagged
+await page.goto(base + "/ar/ats-check");
+await page.getByRole("radio", { name: "لصق نص السيرة" }).click();
+await page.getByLabel("نص السيرة الذاتية").fill(resume);
+await page.getByLabel(/نص إعلان الوظيفة/).fill("محاسب");
+await page.getByRole("button", { name: "افحص سيرتي الآن" }).click();
+await page.getByText("إعلان الوظيفة قصير جداً").waitFor({ timeout: 15000 });
+log(true, "a too-short job ad is rejected");
+
 // 3) Upload path (sample Word file, made-up data)
 if (existsSync("test-results/import-fixture.docx")) {
   await page.goto(base + "/ar/ats-check");
   await page.locator("#pc-file").setInputFiles("test-results/import-fixture.docx");
-  await page.getByLabel("نص إعلان الوظيفة").fill(job);
+  await page.getByLabel(/نص إعلان الوظيفة/).fill(job);
   await page.getByRole("button", { name: "افحص سيرتي الآن" }).click();
   await page.getByRole("heading", { name: "تقرير التوافق" }).waitFor({ timeout: 20000 });
   log((await page.locator("main").innerText()).includes("import-fixture.docx"), "uploaded Word file analyzed");

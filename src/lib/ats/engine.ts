@@ -101,7 +101,7 @@ export function detectLocation(resumeNorm: string): string {
   return CITIES.find((c) => head.includes(` ${c} `)) ?? "";
 }
 
-function findSections(norm: string) {
+export function findSections(norm: string) {
   const lines = norm.split(/\n/).map((l) => l.trim()).filter(Boolean);
   // a heading is a short line that matches a section name
   const isHeading = (l: string, re: RegExp) => l.length <= 40 && re.test(l);
@@ -122,7 +122,7 @@ function findSections(norm: string) {
 }
 
 const TITLE_LABEL = /(مسمي الوظيفه|المسمي الوظيفي|اسم الوظيفه|الوظيفه المطلوبه|job title|position title|role title)/;
-const AD_HEADING = /^(الوصف الوظيفي|وصف الوظيفه|الواجبات|المهام|المسؤوليات|نبذه|عن الشركه|عن الوظيفه|المتطلبات|المؤهلات|job description|description|about (the )?(role|job|company)|responsibilities|requirements|overview)\b/;
+const AD_HEADING = /^(الوصف الوظيفي|وصف الوظيفه|الواجبات|المهام|المسوليات|المسووليات|المسيوليات|نبذه|عن الشركه|عن الوظيفه|المتطلبات|الموهلات|المهارات المطلوبه|job description|description|about (the )?(role|job|company)|responsibilities|requirements|overview)(?=\s|:|$)/; // not \b: it never matches after Arabic letters
 
 /** The job title: after a «مسمى الوظيفة» / "Job title" label, else the first line that is not a section heading. */
 export function guessJobTitle(text: string): string {

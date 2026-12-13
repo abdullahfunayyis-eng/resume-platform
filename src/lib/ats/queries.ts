@@ -18,6 +18,8 @@ export async function listAnalyses(limit = 10): Promise<AnalysisListItem[]> {
 }
 
 export type AnalysisReport = AnalysisListItem & {
+  /** "general" = no job ad (free check only); otherwise a match against a job ad. */
+  mode?: "general";
   resume_id: string | null;
   job_description_id: string | null;
   engine_version: string;

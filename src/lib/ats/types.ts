@@ -1,6 +1,9 @@
 export const ENGINE_VERSION = "rules-1.1";
 
-export type CriterionId = "keywords" | "skills" | "experience" | "education" | "summary" | "contact" | "format";
+export type CriterionId =
+  | "keywords" | "skills" | "experience" | "education" | "summary" | "contact" | "format"
+  // general check (no job ad)
+  | "structure" | "achievements" | "dates" | "skills_list";
 
 export type Criterion = {
   id: CriterionId;

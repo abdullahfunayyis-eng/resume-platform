@@ -410,7 +410,15 @@
       "date": "Date",
       "engine": "Engine version",
       "notFound": "Report not found.",
-      "honestNote": "Only add missing keywords that truly reflect your experience or skills."
+      "honestNote": "Only add missing keywords that truly reflect your experience or skills.",
+      "titleGeneral": "General resume review",
+      "scoreGeneral": "Estimated quality score",
+      "levelHighGeneral": "Strong resume",
+      "levelMidGeneral": "Good, with room to improve",
+      "levelLowGeneral": "Needs significant work",
+      "generalNote": "This is a general review of your resume without comparing it to a specific job: sections, contact details, summary, achievements, dates, skills and readability. The score is an estimate and not the result of any employer's system.",
+      "readOk": "read correctly",
+      "readBad": "have issues"
     },
     "criteria": {
       "keywords": "Keywords",
@@ -419,7 +427,11 @@
       "education": "Education",
       "summary": "Summary quality",
       "contact": "Contact details",
-      "format": "Format & readability"
+      "format": "Format & readability",
+      "structure": "Resume sections",
+      "achievements": "Measurable achievements",
+      "dates": "Clear dates",
+      "skills_list": "Skills list"
     },
     "facts": {
       "keywords": "{found} of {total} important keywords from the posting were found ({coveragePct}% by importance).",
@@ -430,7 +442,15 @@
       "summary": "Summary length {length} characters, containing {keywordsInSummary} of the posting's keywords.",
       "contact": "Email: {email} · Phone: {phone} · City or LinkedIn: {place}",
       "formatBuilder": "Built with the platform's templates: one column, clear headings, extractable text.",
-      "formatUpload": "Extracted text length {textLength} characters; {standardSections} of 3 standard sections found."
+      "formatUpload": "Extracted text length {textLength} characters; {standardSections} of 3 standard sections found.",
+      "structure": "Core sections present: {present} of {total} (summary, experience, education, skills).",
+      "achievements": "Lines that state a result in numbers (percent, count, time, value): {quantified}.",
+      "datesFound": "Dates are readable; experience inferred from them: {years}.",
+      "datesMissing": "We couldn't read work periods from the dates.",
+      "skills_list": "Skills listed in the skills section: {count}.",
+      "summaryGeneral": "Summary length {length} characters. States years of experience or specialty: {statesYears}.",
+      "contactGeneral": "Email: {email} · Phone: {phone} · City or LinkedIn: {place}",
+      "formatGeneral": "Extracted text length {textLength} characters; characters {garbled}."
     },
     "levels": {
       "0": "Not specified",
@@ -471,12 +491,26 @@
       "degree_ok": "Your degree meets the level the job ad asks for.",
       "degree_stated": "Your degree is stated clearly.",
       "format_ok": "The file is machine-readable and its main sections have clear headings.",
-      "summary_ok": "Your summary is a good length and includes words from the job ad."
+      "summary_ok": "Your summary is a good length and includes words from the job ad.",
+      "structure_ok": "Your resume has all four core sections with clear headings.",
+      "missing_sections": "Add the missing sections with clear headings: {missing}.",
+      "add_city": "Add your city or your LinkedIn profile link.",
+      "summary_years": "State your role and years of experience in the summary, e.g. “Accountant with 6 years…”.",
+      "summary_good": "Your summary is a good length and states your experience.",
+      "achievements_ok": "You state measurable results in {n} places; that convinces recruiters.",
+      "quantify": "Add numbers to your results (percentages, counts, time, value); we found only {n}. Example: “Cut month-end close from 10 days to 6”.",
+      "add_dates": "Write a start and end date (month/year) for every role, in one format.",
+      "skills_listed": "Your skills section is clear and lists {n} skills.",
+      "garbled_text": "Some characters don't extract correctly from the file; try saving your resume as Word.",
+      "too_long": "Your resume is very long; keep it to two pages and focus on the last 10 years.",
+      "readable": "The file's text is machine-readable.",
+      "compare_with_job": "For a sharper score for a specific job, check again with the job ad pasted to see the missing keywords."
     },
     "sections": {
       "experience": "Experience",
       "education": "Education",
-      "skills": "Skills"
+      "skills": "Skills",
+      "summary": "Summary"
     }
   },
   "assistant": {
@@ -997,9 +1031,9 @@
   },
   "atsCheck": {
     "metaTitle": "Free ATS resume check, no sign-up",
-    "metaDescription": "Upload your resume and paste a job ad to see an estimated match score, the missing keywords and what to improve. Free, no sign-up, and we don't store your resume.",
+    "metaDescription": "Check your resume for free, no sign-up: a general quality review, or an estimated match score against a job ad with the missing keywords. We don't store your resume.",
     "h1": "Free ATS resume check",
-    "intro": "Upload your resume (PDF or Word) or paste its text, then paste the job ad. In seconds you'll get an estimated match score, the keywords you have and miss, and practical notes to improve your resume before applying.",
+    "intro": "Upload your resume (PDF or Word) or paste its text. Without a job ad you get a general review: sections, summary, measurable achievements, dates and readability. Paste a job ad as well to get a match score and the keywords you have and miss.",
     "badge": "Free · No sign-up · We don't store your resume",
     "sourcePaste": "Paste resume text",
     "resumeText": "Resume text",
@@ -1012,19 +1046,24 @@
     "errors": {
       "resume_short": "Paste your full resume (at least 200 characters).",
       "resume_long": "The text is too long (30,000 characters max).",
-      "unknown": "Something went wrong. Please try again."
+      "unknown": "Something went wrong. Please try again.",
+      "job_short": "The job ad is too short: paste it in full, or leave the box empty for a general review of your resume."
     },
     "howTitle": "How does it work?",
     "how": [
       "It extracts the text from your resume the way hiring systems read it.",
-      "It pulls the skills, keywords, years of experience and qualification from the job ad.",
-      "It compares the two on seven criteria and explains every score."
+      "Without an ad: it rates your resume on seven general criteria, including sections and measurable achievements.",
+      "With an ad: it compares your resume with the job's requirements and shows the missing keywords."
     ],
     "faqTitle": "FAQ",
     "faq": [
       {
         "q": "What is an ATS?",
         "a": "An Applicant Tracking System is software employers use to receive, rank and search resumes by keyword before a recruiter sees them."
+      },
+      {
+        "q": "Do I need to paste a job ad?",
+        "a": "No. Without an ad you get a general review of your resume's quality. If you're targeting a specific job, paste its ad to see how well you match and which keywords are missing."
       },
       {
         "q": "Is this the same score employers' systems give?",
@@ -1043,7 +1082,11 @@
         "a": "Up to 10 checks an hour for free, with no monthly cap."
       }
     ],
-    "pasted": "Pasted text"
+    "pasted": "Pasted text",
+    "jobOptional": "Job ad text (optional)",
+    "jobOptionalHint": "Optional: without an ad you get a general review of your resume; with the ad you get a match score and the missing keywords.",
+    "withJob": "Compared with a job ad",
+    "general": "General review"
   },
   "guides": {
     "metaTitle": "Resume and job search guides for Saudi Arabia and the Gulf",

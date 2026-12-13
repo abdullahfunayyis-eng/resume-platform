@@ -17,8 +17,26 @@ export function ReportView({ lang, dict, r, publicMode = false }: { lang: Locale
   const sep = lang === "ar" ? "، " : ", ";
   const level = (n: unknown) => t.levels[String(n) as keyof typeof t.levels] ?? t.levels["0"];
   const yrs = (n: unknown) => (n === null || n === undefined ? t.unknown : fill(t.years, { n: String(n) }));
+  const general = r.mode === "general";
   const explain = (c: Criterion): string => {
     const f = c.facts;
+    const yn = (v: unknown) => (v ? t.yes : t.no);
+    if (general) {
+      switch (c.id) {
+        case "dates":
+          return f.years === null || f.years === undefined ? t.facts.datesMissing : fill(t.facts.datesFound, { years: yrs(f.years) });
+        case "summary":
+          return fill(t.facts.summaryGeneral, { length: f.length, statesYears: yn(f.statesYears) });
+        case "contact":
+          return fill(t.facts.contactGeneral, { email: yn(f.email), phone: yn(f.phone), place: yn(f.location || f.linkedin) });
+        case "format":
+          return f.builder ? t.facts.formatBuilder : fill(t.facts.formatGeneral, { textLength: f.textLength, garbled: f.garbled ? t.report.readBad : t.report.readOk });
+        case "structure":
+        case "achievements":
+        case "skills_list":
+          return fill(t.facts[c.id], f);
+      }
+    }
     switch (c.id) {
       case "skills":
         return f.fallback ? t.facts.skillsFallback : fill(t.facts.skills, f);
@@ -30,15 +48,22 @@ export function ReportView({ lang, dict, r, publicMode = false }: { lang: Locale
         return fill(t.facts.contact, { email: f.email ? t.yes : t.no, phone: f.phone ? t.yes : t.no, place: f.location || f.linkedin ? t.yes : t.no });
       case "format":
         return f.builder ? t.facts.formatBuilder : fill(t.facts.formatUpload, f);
-      default:
+      case "keywords":
+      case "summary":
         return fill(t.facts[c.id], f);
+      default:
+        return "";
     }
   };
   const notes = (list: typeof r.strengths) =>
     list
-      .map((n) => formatNote(n.code === "standard_headings" ? { ...n, params: { missing: ((n.params?.missing as string[]) ?? []).map((k) => t.sections[k as keyof typeof t.sections] ?? k) } } : n, t.notes, sep))
+      .map((n) => formatNote(n.code === "standard_headings" || n.code === "missing_sections" ? { ...n, params: { missing: ((n.params?.missing as string[]) ?? []).map((k) => t.sections[k as keyof typeof t.sections] ?? k) } } : n, t.notes, sep))
       .filter(Boolean) as string[];
-  const levelLabel = { high: t.report.levelHigh, mid: t.report.levelMid, low: t.report.levelLow }[scoreTone(r.score)];
+  const levelLabel = (general
+    ? { high: t.report.levelHighGeneral, mid: t.report.levelMidGeneral, low: t.report.levelLowGeneral }
+    : { high: t.report.levelHigh, mid: t.report.levelMid, low: t.report.levelLow })[scoreTone(r.score)];
+  const title = general ? t.report.titleGeneral : t.report.title;
+  const scoreLabel = general ? t.report.scoreGeneral : t.report.score;
   const found = r.keywords.filter((k) => k.found);
   const missing = r.keywords.filter((k) => !k.found);
 
@@ -46,9 +71,9 @@ export function ReportView({ lang, dict, r, publicMode = false }: { lang: Locale
     <Wrapper publicMode={publicMode}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           {publicMode ? (
-            <h2 id="report" tabIndex={-1} className="text-2xl font-bold text-navy-900 outline-none sm:text-3xl">{t.report.title}</h2>
+            <h2 id="report" tabIndex={-1} className="text-2xl font-bold text-navy-900 outline-none sm:text-3xl">{title}</h2>
           ) : (
-            <h1 className="text-2xl font-bold text-navy-900 sm:text-3xl">{t.report.title}</h1>
+            <h1 className="text-2xl font-bold text-navy-900 sm:text-3xl">{title}</h1>
           )}
           <div className="flex flex-wrap gap-2">
             {r.resume_id && (
@@ -72,9 +97,9 @@ export function ReportView({ lang, dict, r, publicMode = false }: { lang: Locale
         )}
 
         <section className="mt-6 grid items-center gap-6 rounded-2xl border border-line bg-white p-6 shadow-sm sm:grid-cols-[auto_1fr]">
-          <ScoreGauge score={r.score} label={t.report.score} sub={t.report.of100} />
+          <ScoreGauge score={r.score} label={scoreLabel} sub={t.report.of100} />
           <div>
-            <p className="text-sm text-muted">{t.report.score}</p>
+            <p className="text-sm text-muted">{scoreLabel}</p>
             <p className="mt-1 text-2xl font-bold text-navy-900">{levelLabel}</p>
             <dl className="mt-3 grid gap-1 text-sm text-navy-800">
               {(r.job_title || r.company) && (
@@ -86,7 +111,7 @@ export function ReportView({ lang, dict, r, publicMode = false }: { lang: Locale
           </div>
         </section>
 
-        <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-900">{t.report.disclaimer}</p>
+        <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-900">{general ? t.report.generalNote : t.report.disclaimer}</p>
 
         <section className="mt-8">
           <h2 className="text-xl font-bold text-navy-900">{t.report.breakdown}</h2>
@@ -110,6 +135,7 @@ export function ReportView({ lang, dict, r, publicMode = false }: { lang: Locale
           </ul>
         </section>
 
+        {!general && (
         <section className="mt-8">
           <h2 className="text-xl font-bold text-navy-900">{t.report.keywords}</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -132,6 +158,7 @@ export function ReportView({ lang, dict, r, publicMode = false }: { lang: Locale
           </div>
           <p className="mt-3 text-xs text-muted">{t.report.honestNote}</p>
         </section>
+        )}
 
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
           <NoteList title={t.report.strengths} items={notes(r.strengths)} empty={t.report.none} tone="good" />

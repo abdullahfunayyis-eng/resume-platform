@@ -3,6 +3,7 @@
 import { allow, clientIp } from "@/lib/rate-limit";
 import type { AnalysisReport } from "./queries";
 import { analyzeResume } from "./engine";
+import { analyzeResumeGeneral } from "./general";
 import { extractResumeText, type ExtractError } from "./extract";
 import { normalizeResumeInput } from "./public-input";
 
@@ -33,7 +34,9 @@ export async function runPublicAtsCheck(_prev: PublicCheckState, formData: FormD
   const attempt = Date.now();
   const fail = (error: PublicCheckState["error"]): PublicCheckState => ({ status: "error", error, values: { ...values }, attempt });
 
-  if (values.jobText.length < 50) return fail("job_short");
+  // The job ad is optional: none → general review; a few stray characters → probably a paste mistake.
+  const hasJob = values.jobText.length > 0;
+  if (hasJob && values.jobText.length < 50) return fail("job_short");
   if (values.jobText.length > 20000) return fail("job_long");
   if (source === "paste" && values.resumeText.length < 200) return fail("resume_short");
   if (source === "paste" && values.resumeText.length > 30000) return fail("resume_long");
@@ -53,7 +56,8 @@ export async function runPublicAtsCheck(_prev: PublicCheckState, formData: FormD
     fileName = (file as File).name.replace(/[\\/\r\n]/g, "_").slice(-120);
   }
 
-  const res = analyzeResume({ text, source: "upload", fileType }, { text: values.jobText, title: values.jobTitle || undefined });
+  const input = { text, source: "upload" as const, fileType };
+  const res = hasJob ? analyzeResume(input, { text: values.jobText, title: values.jobTitle || undefined }) : analyzeResumeGeneral(input);
   return {
     status: "done",
     // keep the job ad so "check again" can reuse it; never echo the resume text back
@@ -61,11 +65,12 @@ export async function runPublicAtsCheck(_prev: PublicCheckState, formData: FormD
     attempt,
     report: {
       id: "public",
+      ...(hasJob ? {} : { mode: "general" as const }),
       score: res.score,
       created_at: new Date(attempt).toISOString(),
       source: "upload",
       file_name: fileName,
-      job_title: values.jobTitle || null,
+      job_title: hasJob ? values.jobTitle || null : null,
       company: null,
       resume_id: null,
       job_description_id: null,

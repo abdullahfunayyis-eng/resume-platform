@@ -77,20 +77,20 @@ export function PublicAtsCheck({ lang, dict }: { lang: Locale; dict: ReportDict 
         </div>
 
         <div>
-          <label htmlFor="pc-job" className="mb-1.5 block text-sm font-medium text-navy-900">{t.jobText}</label>
+          <label htmlFor="pc-job" className="mb-1.5 block text-sm font-medium text-navy-900">{c.jobOptional}</label>
           <textarea
             id="pc-job"
             name="jobText"
             dir="auto"
             rows={8}
             maxLength={20000}
-            required
+            aria-describedby="pc-job-hint"
             defaultValue={state.values?.jobText}
             onChange={(e) => setJobLen(e.target.value.length)}
             className={`${input} leading-relaxed`}
           />
           <div className="mt-1.5 flex justify-between text-xs text-muted">
-            <span>{t.jobTextHint}</span>
+            <span id="pc-job-hint">{c.jobOptionalHint}</span>
             <span dir="ltr">{(jobLen || state.values?.jobText.length || 0).toLocaleString()} / 20,000</span>
           </div>
         </div>
