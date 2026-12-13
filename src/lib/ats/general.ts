@@ -13,10 +13,10 @@ const clamp = (n: number, max: number) => Math.max(0, Math.min(max, n));
 const SECTIONS = ["summary", "experience", "education", "skills"] as const;
 // note: \b doesn't work after Arabic letters in JS regexes, so headings end with (space|colon|end)
 const END = "(?=\\s|:|$)";
-const SKILLS_HEADING = new RegExp(`^(المهارات|مهارات|المهارات التقنيه|skills|technical skills|core skills|competencies)${END}`);
+const SKILLS_HEADING = new RegExp(`^(المهارات|المهارت|مهارات|المهارات التقنيه|skills|technical skills|core skills|competencies)${END}`);
 const SKILL_LABEL = /^(المهارات|مهارات|skills)|(تقنيه|التقنيه|الشخصيه|شخصيه|المهنيه|مهنيه|technical|soft|tools|الادوات|البرامج)$/;
 const ANY_HEADING = new RegExp(
-  `^(الملخص|الملخص المهني|نبذه|الخبرات|الخبره|الخبرات العمليه|التعليم|المؤهلات|المهارات|الشهادات|الدورات|الدورات والشهادات|اللغات|المشاريع|summary|profile|experience|work experience|education|skills|certifications|courses|languages|projects)${END}`,
+  `^(الملخص|الملخص المهني|نبذه|الخبرات|الخبره|الخبرات العمليه|التعليم|المؤهلات|المهارات|المهارت|الشهادات|الدورات|الدورات والشهادات|اللغات|المشاريع|summary|profile|experience|work experience|education|skills|certifications|courses|languages|projects)${END}`,
 );
 
 /** Lines that state a measurable result: a number that isn't a date, year, phone or email. */
@@ -96,6 +96,7 @@ export function analyzeResumeGeneral(resume: ResumeInput): AnalysisResult {
   criteria.push({ id: "summary", score: clamp(sum, GENERAL_WEIGHTS.summary), max: GENERAL_WEIGHTS.summary, facts: { length: summary.length, statesYears } });
   if (!summary) recs.push({ code: "add_summary" });
   else {
+    if (sections.summaryUnlabeled) recs.push({ code: "label_summary" });
     if (summary.length < 150) recs.push({ code: "extend_summary" });
     if (!statesYears) recs.push({ code: "summary_years" });
     if (sum >= 13) strengths.push({ code: "summary_good" });

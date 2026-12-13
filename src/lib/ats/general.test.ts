@@ -50,6 +50,21 @@ describe("general resume check", () => {
     expect(quantifiedLines("محاسب بخبرة 6 سنوات في إعداد القوائم المالية")).toHaveLength(0);
   });
 
+  it("finds an opening profile paragraph that has no heading, and asks for one", () => {
+    const text = [
+      "سالم العتيبي", "0500000000", "salem@example.com", "الرياض",
+      "محاسب أطمح إلى بداية مهنية قوية تسهم في نجاح الشركة، لدي خبرة في خدمة العملاء",
+      "والمحاسبة والتسويق وإعداد التقارير المالية، وأسعى إلى تطوير مهاراتي العملية باستمرار",
+      "الخبرات", "محاسب - شركة الأفق", "التعليم", "بكالوريوس محاسبة", "المهارات", "Excel", "SAP",
+    ].join("\n");
+    const r = analyzeResumeGeneral({ text, source: "upload", fileType: "pdf" });
+    const summary = r.criteria.find((c) => c.id === "summary")!;
+    expect(summary.score).toBeGreaterThan(0);
+    const codes = r.recommendations.map((n) => n.code);
+    expect(codes).toContain("label_summary");
+    expect(codes).not.toContain("add_summary");
+  });
+
   it("reads skills grouped by category", () => {
     expect(skillItems(normalizeText("المهارات\nالمهارات التقنية: Excel، برمجة مواقع\nالمهارات الشخصية: العمل ضمن فريق\nالدورات والشهادات\nإدارة المشاريع"))).toEqual(["excel", "برمجه مواقع", "العمل ضمن فريق"]);
   });

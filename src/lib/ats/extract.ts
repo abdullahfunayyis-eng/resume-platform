@@ -72,8 +72,33 @@ export function prepareForAnalysis(text: string, fileType: "pdf" | "docx"): stri
   const arabic = (folded.match(/[\u0621-\u064A]/g) ?? []).length;
   if (arabic < 20) return folded;
   const lines = folded.split("\n");
-  const reversed = lines.map((l) => visualToLogical(l));
-  return orderScore(reversed) > orderScore(lines) ? reversed.join("\n") : folded;
+  // Three layouts seen in the wild: reading order (Word), words reversed (browsers),
+  // and every character reversed (Canva). Characters are reversed before folding,
+  // so ligature glyphs such as «ﷲ» or «ﻷ» stay whole.
+  const candidates = [
+    lines,
+    lines.map((l) => visualToLogical(l)),
+    text.split("\n").map((l) => reverseChars(l).normalize("NFKC")),
+  ];
+  let best = 0;
+  let bestScore = orderScore(lines);
+  for (let i = 1; i < candidates.length; i++) {
+    const sc = orderScore(candidates[i]);
+    if (sc > bestScore) { best = i; bestScore = sc; }
+  }
+  return best === 0 ? folded : candidates[best].join("\n");
+}
+
+const MIRROR: Record<string, string> = { "(": ")", ")": "(", "[": "]", "]": "[", "{": "}", "}": "{", "<": ">", ">": "<", "«": "»", "»": "«" };
+const LTR_RUN = /[A-Za-z0-9][A-Za-z0-9@._+\-/%#&']*(?:[ ,]+[A-Za-z0-9][A-Za-z0-9@._+\-/%#&']*)*/g;
+
+/** A line drawn character by character from right to left: reverse it, then put Latin/number runs back. */
+function reverseChars(line: string): string {
+  if (!/[\u0621-\u064A\uFB50-\uFDFF\uFE70-\uFEFC]/.test(line)) return line;
+  // Canva draws shaped glyphs one by one, but runs of plain (unshaped) letters come out already in reading order.
+  const units = line.match(/[\u0621-\u064A]+|[\s\S]/gu) ?? [];
+  const rev = units.reverse().map((c) => MIRROR[c] ?? c).join("");
+  return rev.replace(LTR_RUN, (run) => [...run].reverse().join("")).trim();
 }
 
 /** Common Arabic word pairs in reading order, as they appear in resumes. */
@@ -91,5 +116,10 @@ function orderScore(lines: string[]): number {
   let score = 0;
   for (const p of ORDERED_PAIRS) score += joined.split(p).length - 1;
   for (const l of norm) if (LINE_START.test(l)) score += 1;
+  // The definite article starts words; when letters come out reversed it ends them instead.
+  for (const w of joined.split(/\s+/)) {
+    if (/^(?:[وفبلك])?ال[\u0621-\u064A]{2,}/.test(w)) score += 0.25;
+    else if (/[\u0621-\u064A]{2,}لا(?:[وفبلك])?$/.test(w)) score -= 0.25;
+  }
   return score;
 }

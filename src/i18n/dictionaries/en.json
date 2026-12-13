@@ -495,6 +495,7 @@
       "structure_ok": "Your resume has all four core sections with clear headings.",
       "missing_sections": "Add the missing sections with clear headings: {missing}.",
       "add_city": "Add your city or your LinkedIn profile link.",
+      "label_summary": "Your opening profile paragraph has no heading; put a clear heading such as “Professional Summary” above it so screening systems recognise it.",
       "summary_years": "State your role and years of experience in the summary, e.g. “Accountant with 6 years…”.",
       "summary_good": "Your summary is a good length and states your experience.",
       "achievements_ok": "You state measurable results in {n} places; that convinces recruiters.",

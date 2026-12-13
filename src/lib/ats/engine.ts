@@ -13,7 +13,7 @@ export const WEIGHTS = { keywords: 35, skills: 20, experience: 15, education: 10
 const SECTION_PATTERNS: Record<"experience" | "education" | "skills" | "summary", RegExp> = {
   experience: /(الخبرات|الخبره العمليه|الخبرات العمليه|الخبره المهنيه|السجل الوظيفي|work experience|professional experience|employment history|experience)/,
   education: /(التعليم|المؤهلات العلميه|المؤهلات الدراسيه|المؤهل العلمي|education|academic)/,
-  skills: /(المهارات|مهارات|skills|competencies)/,
+  skills: /(المهارات|المهارت|مهارات|skills|competencies)/,
   summary: /(الملخص المهني|الملخص|نبذه|الهدف الوظيفي|summary|profile|objective|about me)/,
 };
 
@@ -104,7 +104,9 @@ export function detectLocation(resumeNorm: string): string {
 export function findSections(norm: string) {
   const lines = norm.split(/\n/).map((l) => l.trim()).filter(Boolean);
   // a heading is a short line that matches a section name
-  const isHeading = (l: string, re: RegExp) => l.length <= 40 && re.test(l);
+  // a heading starts with the section name and is a few words long («المهارات التقنية»), not a sentence that mentions it
+  const isHeading = (l: string, re: RegExp) =>
+    l.length <= 40 && l.split(/\s+/).length <= 5 && new RegExp(`^[^\\p{L}]*${re.source}`, "u").test(l);
   const found = Object.fromEntries(
     (Object.keys(SECTION_PATTERNS) as (keyof typeof SECTION_PATTERNS)[]).map((k) => [k, lines.some((l) => isHeading(l, SECTION_PATTERNS[k]))]),
   ) as Record<keyof typeof SECTION_PATTERNS, boolean>;
@@ -118,7 +120,27 @@ export function findSections(norm: string) {
       if (summary.length > 1200) break;
     }
   }
-  return { found, summary: summary.trim() };
+  // Many resumes open with a profile paragraph under the name and contact details, with no heading.
+  let summaryUnlabeled = false;
+  if (i < 0) {
+    const firstHeading = lines.findIndex((l) => (Object.values(SECTION_PATTERNS) as RegExp[]).some((re) => isHeading(l, re)));
+    const top = lines.slice(0, firstHeading < 0 ? Math.min(lines.length, 15) : firstHeading);
+    // the first run of sentence-like lines; «Title - Company» lines belong to the experience list
+    const isProse = (l: string) => l.length >= 25 && !/@|https?:|\d{6,}|\s[-–|]\s/.test(l) && (l.match(/[\p{L}]+/gu) ?? []).length >= 5;
+    const start = top.findIndex(isProse);
+    const prose: string[] = [];
+    for (const l of start < 0 ? [] : top.slice(start)) {
+      if (!isProse(l)) break;
+      prose.push(l);
+      if (/[.!؟]$/.test(l.replace(/_+/g, "").trim()) || /_{3,}/.test(l)) break;
+    }
+    const text = prose.join(" ").replace(/_{3,}/g, " ").replace(/\s+/g, " ").trim();
+    if (prose.length && (text.match(/[\p{L}]+/gu) ?? []).length >= 25) {
+      summary = text.slice(0, 1200);
+      summaryUnlabeled = true;
+    }
+  }
+  return { found, summary: summary.trim(), summaryUnlabeled };
 }
 
 const TITLE_LABEL = /(مسمي الوظيفه|المسمي الوظيفي|اسم الوظيفه|الوظيفه المطلوبه|job title|position title|role title)/;
