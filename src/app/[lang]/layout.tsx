@@ -12,6 +12,7 @@ import "../globals.css";
 import { isLocale, localeDirection, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { getSiteUrl } from "@/lib/env";
+import { adsClient } from "@/lib/ads";
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -39,6 +40,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
       locale: lang === "ar" ? "ar_SA" : "en_US",
       images: [{ url: `/og-${lang}.png`, width: 1200, height: 630, alt: dict.meta.title }],
     },
+    ...(adsClient() ? { other: { "google-adsense-account": adsClient()! } } : {}),
     twitter: { card: "summary_large_image", title: dict.meta.title, description: dict.meta.description, images: [`/og-${lang}.png`] },
   };
 }

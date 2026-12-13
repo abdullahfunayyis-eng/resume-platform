@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { adsConfig } from "./ads";
+import { adsClient, adsConfig } from "./ads";
 import { normalizeResumeInput } from "./ats/public-input";
 
 afterEach(() => vi.unstubAllEnvs());
@@ -16,6 +16,15 @@ describe("adsConfig", () => {
     vi.stubEnv("NEXT_PUBLIC_ADSENSE_SLOT", "1234567890");
     expect(adsConfig()).toEqual({ client: "ca-pub-1234567890123456", slot: "1234567890" });
     vi.stubEnv("NEXT_PUBLIC_ADSENSE_CLIENT", "pub-1234567890123456\"><script>");
+    expect(adsConfig()).toBeNull();
+  });
+});
+
+describe("adsClient", () => {
+  it("accepts a publisher ID alone (for site verification)", () => {
+    vi.stubEnv("NEXT_PUBLIC_ADSENSE_CLIENT", "ca-pub-1234567890123456");
+    vi.stubEnv("NEXT_PUBLIC_ADSENSE_SLOT", "");
+    expect(adsClient()).toBe("ca-pub-1234567890123456");
     expect(adsConfig()).toBeNull();
   });
 });

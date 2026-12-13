@@ -6,10 +6,19 @@
  * never inside the signed-in app, where resume content lives. The CSP enforces this too.
  */
 export function adsConfig(): { client: string; slot: string } | null {
-  const client = process.env.NEXT_PUBLIC_ADSENSE_CLIENT ?? "";
+  const client = adsClient();
   const slot = process.env.NEXT_PUBLIC_ADSENSE_SLOT ?? "";
-  if (!/^ca-pub-\d{10,20}$/.test(client) || !/^\d{6,20}$/.test(slot)) return null;
+  if (!client || !/^\d{6,20}$/.test(slot)) return null;
   return { client, slot };
+}
+
+/**
+ * The publisher ID alone (before approval): enough for AdSense site verification
+ * (meta tag + ads.txt) without loading any ad script or showing ads.
+ */
+export function adsClient(): string | null {
+  const client = process.env.NEXT_PUBLIC_ADSENSE_CLIENT ?? "";
+  return /^ca-pub-\d{10,20}$/.test(client) ? client : null;
 }
 
 /** Paths where ads (and the ad CSP) are allowed. Keep in sync with next.config.ts. */
