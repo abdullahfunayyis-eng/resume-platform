@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { resolveLang } from "@/i18n/page-helpers";
@@ -82,7 +83,10 @@ export default async function AdminFeedback({ params, searchParams }: PageProps<
   return (
     <AdminShell lang={lang} dict={dict} ctx={ctx} active="feedback" badge={{ feedback: openComplaints }}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-navy-900">{a.table.title}</h1>
+        <div className="flex items-center gap-3">
+          <Image src="/feedback/logo.png" alt={t.logoAlt} width={710} height={230} className="h-10 w-auto" />
+          <h1 className="text-2xl font-bold text-navy-900">{a.table.title}</h1>
+        </div>
         <div role="group" aria-label={a.period} className="flex gap-1 rounded-lg border border-line bg-white p-1 text-sm">
           {PERIODS.map((p) => (
             <Link key={p} href={`${base}?days=${p}`} aria-current={p === days ? "true" : undefined} className={`rounded-md px-3 py-1 ${p === days ? "bg-navy-900 text-white" : "text-navy-800 hover:bg-surface"}`}>

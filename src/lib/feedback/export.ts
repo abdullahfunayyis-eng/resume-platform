@@ -1,4 +1,6 @@
 import "server-only";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import type { FeedbackRow, Summary } from "./analytics";
 import type { ReportModel } from "./report";
@@ -8,8 +10,18 @@ const num = (n: number | null, digits = 1) => (n === null ? "—" : n.toFixed(di
 
 type D = Dictionary["feedback"];
 
+/** The brand logo as a data URI, so the PDF renderer needs no network access. */
+let logoCache: string | null = null;
+export async function logoDataUri(): Promise<string> {
+  if (!logoCache) {
+    const b64 = (await readFile(path.join(process.cwd(), "public/feedback/logo.png"))).toString("base64");
+    logoCache = `data:image/png;base64,${b64}`;
+  }
+  return logoCache;
+}
+
 /** Standalone HTML for the PDF renderer. Every customer-written string is escaped. */
-export function reportHtml(m: ReportModel, dict: D, fontCss: string): string {
+export function reportHtml(m: ReportModel, dict: D, fontCss: string, logoSrc?: string): string {
   const r = dict.admin.reports;
   const L = r.labels;
   const s: Summary = m.summary;
@@ -76,6 +88,7 @@ tr { break-inside: avoid; }
 </head>
 <body>
 <header>
+  ${logoSrc ? `<img src="${logoSrc}" alt="${esc(dict.logoAlt)}" style="height:34px;margin-bottom:6px;background:#fff;border-radius:4px;padding:2px">` : ""}
   <h1>${esc(r.docTitle)}</h1>
   <p>${esc(r.types[m.type])} · ${esc(r.period.replace("{from}", m.from).replace("{to}", m.to))}</p>
   <p>${esc(r.generated.replace("{date}", m.generatedAt.slice(0, 10)))}</p>

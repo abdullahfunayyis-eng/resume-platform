@@ -47,12 +47,12 @@ export async function GET(request: NextRequest) {
 
     let body: Uint8Array;
     if (format === "pdf") {
-      const [{ reportHtml }, { htmlToPdf }, { embeddedFontCss }] = await Promise.all([
+      const [{ reportHtml, logoDataUri }, { htmlToPdf }, { embeddedFontCss }] = await Promise.all([
         import("@/lib/feedback/export"),
         import("@/lib/export/pdf"),
         import("@/lib/export/fonts"),
       ]);
-      body = await htmlToPdf(reportHtml(model, dict.feedback, await embeddedFontCss()), dict.feedback.admin.reports.docTitle);
+      body = await htmlToPdf(reportHtml(model, dict.feedback, await embeddedFontCss(), await logoDataUri()), dict.feedback.admin.reports.docTitle);
     } else {
       const { reportXlsx } = await import("@/lib/feedback/export");
       body = new Uint8Array(await reportXlsx(model, dict.feedback));
