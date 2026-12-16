@@ -60,7 +60,10 @@ export function riyadhDate(instant: Date): string {
 export type ReportType = "daily" | "weekly" | "monthly" | "complaints" | "suggestions" | "prices" | "service" | "satisfaction";
 export const REPORT_TYPES: ReportType[] = ["daily", "weekly", "monthly", "complaints", "suggestions", "prices", "service", "satisfaction"];
 
-/** Default period for each report type, ending today (Riyadh). Custom from/to override it. */
+/**
+ * Period for a report, ending today (Riyadh). A custom from/to always wins.
+ * Without one: daily = today, weekly = 7 days, monthly = 30 days, every other report = last 12 months.
+ */
 export function periodFor(type: ReportType, now: Date, custom?: { from?: string; to?: string }): { from: string; to: string } {
   const to = custom?.to && /^\d{4}-\d{2}-\d{2}$/.test(custom.to) ? custom.to : riyadhDate(now);
   if (custom?.from && /^\d{4}-\d{2}-\d{2}$/.test(custom.from)) return { from: custom.from, to };
@@ -72,7 +75,7 @@ export function periodFor(type: ReportType, now: Date, custom?: { from?: string;
   if (type === "daily") return { from: to, to };
   if (type === "weekly") return { from: back(6), to };
   if (type === "monthly") return { from: back(29), to };
-  return { from: back(29), to };
+  return { from: back(364), to }; // 12 months, inclusive
 }
 
 export type ItemAverage = { key: ServiceRating; avg: number | null; n: number };

@@ -23,7 +23,8 @@ export default async function AdminReports({ params, searchParams }: PageProps<"
   const t = dict.feedback.admin.reports;
   const sp = await searchParams;
   const sv = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : undefined);
-  const type = (REPORT_TYPES.includes(sv("type") as ReportType) ? sv("type") : "weekly") as ReportType;
+  // Default report: the satisfaction report over the last 12 months.
+  const type = (REPORT_TYPES.includes(sv("type") as ReportType) ? sv("type") : "satisfaction") as ReportType;
   const from = sv("from") && DATE.test(sv("from")!) ? sv("from") : undefined;
   const to = sv("to") && DATE.test(sv("to")!) ? sv("to") : undefined;
 
@@ -40,7 +41,7 @@ export default async function AdminReports({ params, searchParams }: PageProps<"
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-navy-900">{t.title}</h1>
-          <p className="mt-1 text-sm text-muted">{t.types[type]} · {t.period}: {m.from} – {m.to}</p>
+          <p className="mt-1 text-sm text-muted">{t.types[type]} · {t.period}: {m.from} – {m.to} · {t.recordCount.replace("{n}", nf.format(m.records.length))}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <a href={exportQs("pdf")} className="rounded-lg bg-navy-900 px-4 py-2 text-sm font-semibold text-white hover:bg-navy-800">{t.pdf}</a>

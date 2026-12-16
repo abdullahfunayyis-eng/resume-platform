@@ -91,7 +91,7 @@ tr { break-inside: avoid; }
   ${logoSrc ? `<img src="${logoSrc}" alt="${esc(dict.logoAlt)}" style="height:34px;margin-bottom:6px;background:#fff;border-radius:4px;padding:2px">` : ""}
   <h1>${esc(r.docTitle)}</h1>
   <p>${esc(r.types[m.type])} · ${esc(r.period.replace("{from}", m.from).replace("{to}", m.to))}</p>
-  <p>${esc(r.generated.replace("{date}", m.generatedAt.slice(0, 10)))}</p>
+  <p>${esc(r.generated.replace("{date}", m.generatedAt.slice(0, 10)))} · ${esc(r.recordCount.replace("{n}", String(m.records.length)))}</p>
 </header>
 
 <h2>${esc(r.execSummary)}</h2>
@@ -158,6 +158,7 @@ export async function reportXlsx(m: ReportModel, dict: D): Promise<Buffer> {
   sum.addRow([r.docTitle]).font = { bold: true, size: 14 };
   sum.addRow([r.types[m.type]]);
   sum.addRow([r.period.replace("{from}", m.from).replace("{to}", m.to)]);
+  sum.addRow([r.recordCount.replace("{n}", String(m.records.length))]);
   sum.addRow([]);
   const kv: [string, string | number][] = [
     [r.labels.total, s.total],

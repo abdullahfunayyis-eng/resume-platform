@@ -63,3 +63,23 @@ export async function addFeedbackNote(formData: FormData): Promise<FeedbackActio
   revalidatePath(`/[lang]/admin/feedback/${id}`, "page");
   return { ok: true };
 }
+
+/**
+ * Recurring-complaint threshold (2 to 50). Super admins only; the database function
+ * enforces the role and writes the old and new values to the audit log.
+ */
+export async function setAlertThreshold(formData: FormData): Promise<FeedbackActionResult> {
+  const ctx = await getAdminRole();
+  if (!ctx || ctx.role !== "super_admin") return { ok: false, error: "forbidden" };
+  const n = Number(formData.get("threshold"));
+  if (!Number.isInteger(n) || n < 2 || n > 50) return { ok: false, error: "invalid" };
+  const { error } = await (await createClient()).rpc("feedback_set_alert_threshold", { p_value: n });
+  if (error) {
+    if (error.code === "42501") return { ok: false, error: "forbidden" };
+    if (error.code === "22023") return { ok: false, error: "invalid" };
+    return { ok: false, error: "unknown" };
+  }
+  revalidatePath("/[lang]/admin/feedback", "page");
+  revalidatePath("/[lang]/admin/feedback/settings", "page");
+  return { ok: true };
+}

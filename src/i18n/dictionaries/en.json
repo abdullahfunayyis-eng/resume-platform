@@ -1220,6 +1220,19 @@
       "reports": "Reports"
     },
     "admin": {
+      "thresholdNote": "Alert at {n} repeated complaints on the same topic within 30 days",
+      "settingsLink": "Alert settings",
+      "settings": {
+        "title": "Alert settings",
+        "back": "Back to feedback",
+        "intro": "A recurring-complaint alert appears when one complaint topic reaches the threshold or more within 30 days.",
+        "threshold": "Complaints needed to raise an alert",
+        "hint": "Between 2 and 50. Default: 3.",
+        "save": "Save threshold",
+        "saved": "Threshold saved and the change was logged",
+        "readOnly": "Only a super admin can change the threshold. This value is read-only for you.",
+        "audit": "Every change is logged automatically with the old and new values."
+      },
       "link": "Customer feedback link",
       "linkHint": "Send this link to customers. No sign-in is needed.",
       "copy": "Copy link",
@@ -1412,6 +1425,7 @@
           "customerType": "Customer type",
           "details": "Details"
         },
+        "recordCount": "Records in this report: {n}",
         "sheetSummary": "Summary",
         "sheetRecords": "Records",
         "noRecords": "No records in this period.",

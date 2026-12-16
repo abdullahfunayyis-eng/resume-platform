@@ -6,7 +6,7 @@ import { getDictionary } from "@/i18n/get-dictionary";
 import { resolveLang } from "@/i18n/page-helpers";
 import { requireAdmin } from "@/lib/admin/guard";
 import { getSiteUrl } from "@/lib/env";
-import { loadFeedbackRows, listFeedbackTable, countOpenComplaints, type FeedbackFilters } from "@/lib/feedback/queries";
+import { loadFeedbackRows, listFeedbackTable, countOpenComplaints, getAlertThreshold, type FeedbackFilters } from "@/lib/feedback/queries";
 import { recurringComplaintAlerts, riyadhDate, summarize, type FeedbackRow } from "@/lib/feedback/analytics";
 import { KINDS, OPEN_STATUSES, STATUSES, TOPICS } from "@/lib/feedback/schema";
 import { formatDateTime } from "@/lib/format";
@@ -52,14 +52,15 @@ export default async function AdminFeedback({ params, searchParams }: PageProps<
     to: sv("to") && DATE.test(sv("to")!) ? sv("to") : undefined,
   };
 
-  const [rows, table, openComplaints] = await Promise.all([
+  const [rows, table, openComplaints, threshold] = await Promise.all([
     loadFeedbackRows(loadFrom, to),
     listFeedbackTable(filters),
     countOpenComplaints(),
+    getAlertThreshold(),
   ]);
   const periodRows: FeedbackRow[] = rows.filter((r) => riyadhDate(new Date(r.created_at)) >= periodFrom);
   const s = summarize(periodRows);
-  const alerts = recurringComplaintAlerts(rows, now, 30, 3);
+  const alerts = recurringComplaintAlerts(rows, now, 30, threshold);
 
   const nf = new Intl.NumberFormat(lang === "ar" ? "ar-SA-u-nu-latn" : "en-US");
   const fmt = (n: number | null, digits = 1) => (n === null ? "—" : n.toFixed(digits));
@@ -95,6 +96,11 @@ export default async function AdminFeedback({ params, searchParams }: PageProps<
           ))}
         </div>
       </div>
+
+      <p className="mt-2 flex flex-wrap items-center gap-x-3 text-sm text-muted">
+        <span>{a.thresholdNote.replace("{n}", String(threshold))}</span>
+        <Link href={`${base}/settings`} className="font-semibold text-brand-700 hover:underline">{a.settingsLink}</Link>
+      </p>
 
       <div className="mt-5 grid gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2">

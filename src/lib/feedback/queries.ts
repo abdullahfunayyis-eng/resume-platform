@@ -6,17 +6,44 @@ import type { FeedbackRow } from "./analytics";
 const ROW_COLUMNS =
   "id, reference, created_at, visit_date, customer_type, service_type, rate_speed, rate_quality, rate_staff, rate_reception, rate_punctuality, rate_procedures, rate_cleanliness, price_perception, price_clear, price_fits_quality, suggested_price, overall_satisfaction, recommend, kind, topic, title, details, status";
 
-/** Rows created in [from, to] (Riyadh calendar days, inclusive). RLS limits this to admins. */
+const PAGE_SIZE = 1000; // requested page size (the server may return fewer)
+
+/**
+ * Every row created in [from, to] (Riyadh calendar days, inclusive), fetched page by page
+ * so nothing is silently cut off. A failed page throws instead of returning partial data.
+ * RLS limits this to admins.
+ */
 export async function loadFeedbackRows(from: string, to: string): Promise<FeedbackRow[]> {
   const supabase = await createClient();
-  const { data } = await supabase
-    .from("customer_feedback")
-    .select(ROW_COLUMNS)
-    .gte("created_at", `${from}T00:00:00+03:00`)
-    .lte("created_at", `${to}T23:59:59.999+03:00`)
-    .order("created_at", { ascending: false })
-    .limit(20000);
-  return (data ?? []) as unknown as FeedbackRow[];
+  const out: FeedbackRow[] = [];
+  // The offset advances by the rows actually returned, so a server-side row cap smaller
+  // than PAGE_SIZE can never skip rows. The loop ends on an empty page.
+  for (let offset = 0; ; ) {
+    const { data, error } = await supabase
+      .from("customer_feedback")
+      .select(ROW_COLUMNS)
+      .gte("created_at", `${from}T00:00:00+03:00`)
+      .lte("created_at", `${to}T23:59:59.999+03:00`)
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .range(offset, offset + PAGE_SIZE - 1);
+    if (error) throw new Error("feedback_rows_failed");
+    const page = (data ?? []) as unknown as FeedbackRow[];
+    if (page.length === 0) break;
+    out.push(...page);
+    offset += page.length;
+  }
+  return out;
+}
+
+/** Recurring-complaint threshold set by a super admin (default 3). */
+export async function getAlertThreshold(): Promise<number> {
+  const { data } = await (await createClient())
+    .from("feedback_settings")
+    .select("complaint_alert_threshold")
+    .eq("id", 1)
+    .maybeSingle();
+  return data?.complaint_alert_threshold ?? 3;
 }
 
 export type FeedbackFilters = {

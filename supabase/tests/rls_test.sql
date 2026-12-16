@@ -42,8 +42,8 @@ select tests.ok((select preferred_locale = 'en' from public.profiles where id = 
 select tests.ok((select preferred_locale = 'ar' from public.profiles where id = 'bbbbbbbb-0000-4000-8000-000000000002'), 'Arabic is the default locale');
 select tests.ok((select count(*) = 8 from public.resume_templates where is_active), '8 active templates seeded');
 select tests.ok(
-  (select count(*) = 25 from pg_tables where schemaname = 'public' and rowsecurity),
-  'RLS enabled on all 25 tables');
+  (select count(*) = 26 from pg_tables where schemaname = 'public' and rowsecurity),
+  'RLS enabled on all 26 tables');
 
 -- ---------- User A creates data ----------
 begin;
@@ -270,5 +270,28 @@ select tests.as_user('bbbbbbbb-0000-4000-8000-000000000002');
 select tests.ok((select count(*) = 1 from public.feedback_assignees()), 'admin list is the admin accounts only');
 select tests.expect_error($$update public.customer_feedback set status = 'deleted_status'$$, 'unknown status values are rejected');
 commit;
+
+-- ---------- Feedback settings: threshold (009) ----------
+select tests.ok((select complaint_alert_threshold = 3 from public.feedback_settings where id = 1), 'alert threshold defaults to 3');
+insert into auth.users (id, email, raw_user_meta_data) values ('dddddddd-0000-4000-8000-000000000004', 'mod@example.test', '{"full_name":"Moderator"}');
+insert into public.admin_roles (user_id, role) values ('dddddddd-0000-4000-8000-000000000004', 'moderator');
+begin;
+select tests.as_anon();
+select tests.expect_error($$select 1 from public.feedback_settings$$, 'anonymous visitors cannot read the threshold');
+commit;
+begin;
+select tests.as_user('dddddddd-0000-4000-8000-000000000004');
+select tests.expect_error($$select public.feedback_set_alert_threshold(4)$$, 'a moderator cannot change the threshold');
+select tests.ok((select complaint_alert_threshold = 3 from public.feedback_settings where id = 1), 'a moderator can read the threshold');
+commit;
+begin;
+select tests.as_user('bbbbbbbb-0000-4000-8000-000000000002');
+select tests.expect_error($$update public.feedback_settings set complaint_alert_threshold = 9$$, 'the threshold cannot be written directly, even by a super admin');
+select tests.expect_error($$select public.feedback_set_alert_threshold(1)$$, 'thresholds below 2 are rejected');
+select tests.expect_error($$select public.feedback_set_alert_threshold(51)$$, 'thresholds above 50 are rejected');
+select public.feedback_set_alert_threshold(5);
+commit;
+select tests.ok((select complaint_alert_threshold = 5 from public.feedback_settings where id = 1), 'a super admin changes the threshold');
+select tests.ok((select count(*) = 1 from public.activity_logs where action = 'admin.feedback.threshold_changed' and metadata->>'from' = '3' and metadata->>'to' = '5'), 'the threshold change is in the audit log with old and new values');
 
 \echo 'ALL DATABASE TESTS PASSED'

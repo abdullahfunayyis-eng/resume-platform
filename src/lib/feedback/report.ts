@@ -19,8 +19,6 @@ export type ReportModel = {
   weaknessNames: string[];
 };
 
-const RECORD_LIMIT = 500;
-
 /** Which records a report lists. Summary numbers always use the whole period. */
 function focusOf(type: ReportType, rows: FeedbackRow[]): FeedbackRow[] {
   if (type === "complaints") return rows.filter((r) => r.kind === "complaint");
@@ -60,7 +58,7 @@ export async function buildReport(type: ReportType, lang: Locale, dict: Dictiona
     to,
     generatedAt: new Date().toISOString(),
     summary,
-    records: focusOf(type, period).slice(0, RECORD_LIMIT),
+    records: focusOf(type, period),
     execText,
     recommendationTexts,
     strengthNames: summary.strengths.map((s) => names[s.key]),
