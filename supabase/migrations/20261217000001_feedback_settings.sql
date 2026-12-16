@@ -10,9 +10,10 @@ create table public.feedback_settings (
   updated_at timestamptz not null default now(),
   updated_by uuid references auth.users (id) on delete set null
 );
-insert into public.feedback_settings (id) values (1);
+insert into public.feedback_settings (id) values (1) on conflict (id) do nothing;
 
 alter table public.feedback_settings enable row level security;
+drop policy if exists "feedback settings: admins read" on public.feedback_settings;
 create policy "feedback settings: admins read" on public.feedback_settings
   for select to authenticated using ((select public.is_admin()));
 
