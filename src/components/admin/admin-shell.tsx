@@ -5,11 +5,13 @@ import type { Dictionary } from "@/i18n/get-dictionary";
 import type { AdminContext, BootstrapIssue } from "@/lib/admin/guard";
 import { AppHeader } from "@/components/layout/app-header";
 
-export type AdminTab = "overview" | "users" | "messages" | "admins" | "templates" | "system";
+export type AdminTab = "overview" | "users" | "messages" | "feedback" | "reports" | "admins" | "templates" | "system";
 const TABS: { key: AdminTab; path: string }[] = [
   { key: "overview", path: "" },
   { key: "users", path: "/users" },
   { key: "messages", path: "/messages" },
+  { key: "feedback", path: "/feedback" },
+  { key: "reports", path: "/reports" },
   { key: "admins", path: "/admins" },
   { key: "templates", path: "/templates" },
   { key: "system", path: "/system" },

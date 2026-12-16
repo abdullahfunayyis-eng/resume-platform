@@ -42,8 +42,8 @@ select tests.ok((select preferred_locale = 'en' from public.profiles where id = 
 select tests.ok((select preferred_locale = 'ar' from public.profiles where id = 'bbbbbbbb-0000-4000-8000-000000000002'), 'Arabic is the default locale');
 select tests.ok((select count(*) = 8 from public.resume_templates where is_active), '8 active templates seeded');
 select tests.ok(
-  (select count(*) = 21 from pg_tables where schemaname = 'public' and rowsecurity),
-  'RLS enabled on all 21 tables');
+  (select count(*) = 25 from pg_tables where schemaname = 'public' and rowsecurity),
+  'RLS enabled on all 25 tables');
 
 -- ---------- User A creates data ----------
 begin;
@@ -216,5 +216,42 @@ select tests.ok((select count(*) = 0 from public.resumes), 'deleting the account
 select tests.ok((select count(*) = 0 from public.ats_keywords), 'deleting the account removes analyses and keywords');
 select tests.ok((select count(*) = 0 from public.job_descriptions), 'deleting the account removes job descriptions');
 select tests.ok((select count(*) = 0 from public.job_applications), 'deleting the account removes applications');
+
+-- ---------- Customer feedback (008) ----------
+begin;
+select tests.as_anon();
+insert into public.customer_feedback (reference, client_token, branch_id, customer_type, visit_date, service_type,
+  rate_speed, rate_quality, rate_staff, rate_reception, rate_punctuality, rate_procedures,
+  price_perception, price_clear, price_fits_quality, overall_satisfaction, recommend, kind, topic, title, details, wants_contact)
+select 'FB-261216-AAAAA', '11111111-1111-4111-8111-111111111111', b.id, 'individual', '2026-12-15', 'Test service',
+  4, 4, 4, 4, 4, 4, 'good', 'yes', 'yes', 4, 'yes', 'complaint', 'price', 'Price too high', 'The price is higher than expected', false
+from public.feedback_branches b where b.is_default;
+select tests.expect_error($$select 1 from public.customer_feedback$$, 'anonymous visitors cannot read evaluations');
+select tests.expect_error($$select 1 from public.feedback_history$$, 'anonymous visitors cannot read the change log');
+select tests.expect_error($$insert into public.customer_feedback (reference, client_token, branch_id, customer_type, visit_date, service_type, rate_speed, rate_quality, rate_staff, rate_reception, rate_punctuality, rate_procedures, price_perception, price_clear, price_fits_quality, overall_satisfaction, recommend, kind, title, details, status) select 'FB-261216-BBBBB', '22222222-2222-4222-8222-222222222222', b.id, 'individual', '2026-12-15', 'x', 5,5,5,5,5,5,'good','yes','yes',5,'yes','praise','Fake resolved','Trying to start resolved',  'resolved' from public.feedback_branches b where b.is_default$$, 'a public submission cannot start as resolved');
+select tests.expect_error($$insert into public.customer_feedback (reference, client_token, branch_id, customer_type, visit_date, service_type, rate_speed, rate_quality, rate_staff, rate_reception, rate_punctuality, rate_procedures, price_perception, price_clear, price_fits_quality, overall_satisfaction, recommend, kind, title, details) select 'FB-261216-CCCCC', '33333333-3333-4333-8333-333333333333', b.id, 'individual', '2026-12-15', 'x', 6,5,5,5,5,5,'good','yes','yes',5,'yes','praise','Bad stars','Six stars is out of range'  from public.feedback_branches b where b.is_default$$, 'stars above 5 are rejected');
+select tests.expect_error($$insert into public.customer_feedback (reference, client_token, branch_id, customer_type, visit_date, service_type, rate_speed, rate_quality, rate_staff, rate_reception, rate_punctuality, rate_procedures, price_perception, price_clear, price_fits_quality, overall_satisfaction, recommend, kind, topic, title, details, wants_contact) select 'FB-261216-DDDDD', '44444444-4444-4444-8444-444444444444', b.id, 'individual', '2026-12-15', 'x', 5,5,5,5,5,5,'good','yes','yes',5,'yes','complaint','price','Wants contact','They want a callback but gave no phone', true from public.feedback_branches b where b.is_default$$, 'contact request needs a phone number');
+select tests.expect_error($$update public.customer_feedback set status = 'closed'$$, 'anonymous visitors cannot change evaluations');
+commit;
+
+begin;
+select tests.as_user('bbbbbbbb-0000-4000-8000-000000000002');
+select tests.ok((select count(*) = 1 from public.customer_feedback), 'admin reads evaluations');
+update public.customer_feedback set status = 'in_progress', action_taken = 'Reviewed the price list' where reference = 'FB-261216-AAAAA';
+select tests.ok((select count(*) = 1 from public.feedback_history where field = 'status' and new_value = 'in_progress'), 'status change is written to the change log by the database');
+select tests.ok((select count(*) = 1 from public.feedback_history where field = 'action_taken'), 'action taken change is logged');
+update public.customer_feedback set status = 'resolved' where reference = 'FB-261216-AAAAA';
+select tests.ok((select resolved_at is not null from public.customer_feedback where reference = 'FB-261216-AAAAA'), 'resolved_at is set when resolved');
+update public.customer_feedback set status = 'in_review' where reference = 'FB-261216-AAAAA';
+select tests.ok((select resolved_at is null from public.customer_feedback where reference = 'FB-261216-AAAAA'), 'resolved_at clears when reopened');
+select tests.expect_error($$update public.customer_feedback set title = 'Edited by admin'$$, 'admins cannot rewrite the customer text');
+select tests.expect_error($$update public.customer_feedback set rate_speed = 1$$, 'admins cannot change customer ratings');
+select tests.expect_error($$delete from public.customer_feedback$$, 'evaluations cannot be deleted');
+select tests.expect_error($$update public.feedback_history set new_value = 'forged'$$, 'the change log cannot be edited');
+select tests.expect_error($$insert into public.feedback_notes (feedback_id, author_id, body) select id, 'aaaaaaaa-0000-4000-8000-000000000001', 'x' from public.customer_feedback$$, 'a note cannot be signed as someone else');
+insert into public.feedback_notes (feedback_id, author_id, body) select id, 'bbbbbbbb-0000-4000-8000-000000000002', 'Called the branch manager' from public.customer_feedback;
+select tests.ok((select count(*) = 1 from public.feedback_notes), 'admin adds an internal note');
+select tests.ok((select count(*) = 1 from public.feedback_assignees()), 'admin sees the assignee list');
+commit;
 
 \echo 'ALL DATABASE TESTS PASSED'
