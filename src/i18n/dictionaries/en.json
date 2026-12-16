@@ -1110,6 +1110,7 @@
   "feedback": {
     "title": "Customer feedback",
     "subtitle": "Share your opinion to help us improve prices and service. It takes about two minutes and needs no sign-in.",
+    "logoAlt": "Road for rental cars logo",
     "branch": "Branch",
     "sections": {
       "customer": "1. Customer information",
