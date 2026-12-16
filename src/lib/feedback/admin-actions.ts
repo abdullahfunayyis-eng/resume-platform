@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getAdminRole } from "@/lib/admin/guard";
 import { STATUSES } from "./schema";
+import { listAssignees } from "./queries";
 
 export type FeedbackActionResult =
   | { ok: true }
@@ -29,6 +30,10 @@ export async function updateFeedbackFollowUp(formData: FormData): Promise<Feedba
   const assigneeId = assignee === "" ? null : uuid(assignee);
   const action = String(formData.get("actionTaken") ?? "").trim();
   if (!id || !(STATUSES as readonly string[]).includes(status) || (assignee !== "" && !assigneeId) || action.length > 2000) {
+    return { ok: false, error: "invalid" };
+  }
+  // The owner must be an admin: the list comes from the database function, which is admin-only.
+  if (assigneeId && !(await listAssignees()).some((a) => a.user_id === assigneeId)) {
     return { ok: false, error: "invalid" };
   }
   const supabase = await createClient();

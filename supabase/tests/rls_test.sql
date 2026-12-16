@@ -254,4 +254,21 @@ select tests.ok((select count(*) = 1 from public.feedback_notes), 'admin adds an
 select tests.ok((select count(*) = 1 from public.feedback_assignees()), 'admin sees the assignee list');
 commit;
 
+-- ---------- Customer feedback: abuse cases (008) ----------
+insert into public.feedback_branches (id, slug, name_ar, name_en, is_default, is_active) values ('cccccccc-cccc-4ccc-8ccc-cccccccccccc', 'closed-branch', 'فرع مغلق', 'Closed branch', false, false);
+begin;
+select tests.as_anon();
+select tests.expect_error($$insert into public.customer_feedback (reference, client_token, branch_id, customer_type, visit_date, service_type, rate_speed, rate_quality, rate_staff, rate_reception, rate_punctuality, rate_procedures, price_perception, price_clear, price_fits_quality, overall_satisfaction, recommend, kind, title, details) select 'FB-261216-EEEEE', '55555555-5555-4555-8555-555555555555', 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', 'individual', '2026-12-15', 'x', 5,5,5,5,5,5,'good','yes','yes',5,'yes','praise','Closed branch','Sent to an inactive branch'$$, 'submissions to an inactive branch are rejected');
+select tests.expect_error($$insert into public.customer_feedback (reference, client_token, branch_id, assignee_id, customer_type, visit_date, service_type, rate_speed, rate_quality, rate_staff, rate_reception, rate_punctuality, rate_procedures, price_perception, price_clear, price_fits_quality, overall_satisfaction, recommend, kind, title, details) select 'FB-261216-FFFFF', '66666666-6666-4666-8666-666666666666', b.id, 'bbbbbbbb-0000-4000-8000-000000000002', 'individual', '2026-12-15', 'x', 5,5,5,5,5,5,'good','yes','yes',5,'yes','praise','Assign myself','Trying to set an owner on submit' from public.feedback_branches b where b.is_default$$, 'a visitor cannot assign an owner on submit');
+select tests.expect_error($$insert into public.customer_feedback (reference, client_token, branch_id, customer_type, visit_date, service_type, rate_speed, rate_quality, rate_staff, rate_reception, rate_punctuality, rate_procedures, price_perception, price_clear, price_fits_quality, overall_satisfaction, recommend, kind, title, details) select 'FB-261216-GGGGG', '77777777-7777-4777-8777-777777777777', b.id, 'individual', '2026-12-15', 'x', 5,5,5,5,5,5,'good','yes','yes',5,'yes','praise','Too long', repeat('a', 2001) from public.feedback_branches b where b.is_default$$, 'details over 2000 characters are rejected');
+select tests.expect_error($$insert into public.customer_feedback (reference, client_token, branch_id, customer_type, visit_date, service_type, rate_speed, rate_quality, rate_staff, rate_reception, rate_punctuality, rate_procedures, price_perception, price_clear, price_fits_quality, overall_satisfaction, recommend, kind, title, details) select 'FB-261216-AAAAA', '88888888-8888-4888-8888-888888888888', b.id, 'individual', '2026-12-15', 'Valid service', 5,5,5,5,5,5,'good','yes','yes',5,'yes','praise','Duplicate ref','Reusing an existing reference' from public.feedback_branches b where b.is_default$$, 'reference numbers are unique');
+select tests.expect_error($$select 1 from public.feedback_assignees()$$, 'anonymous visitors cannot list admins');
+commit;
+
+begin;
+select tests.as_user('bbbbbbbb-0000-4000-8000-000000000002');
+select tests.ok((select count(*) = 1 from public.feedback_assignees()), 'admin list is the admin accounts only');
+select tests.expect_error($$update public.customer_feedback set status = 'deleted_status'$$, 'unknown status values are rejected');
+commit;
+
 \echo 'ALL DATABASE TESTS PASSED'
